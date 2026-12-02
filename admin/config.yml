@@ -38,6 +38,14 @@ collections:
     preview_path_date_field: published
     summary: "{{title}}"
     sortable_fields: [published, updated, title]
+    view_filters:
+      - { label: 草稿, field: draft, pattern: true }
+      - { label: 已发布, field: draft, pattern: false }
+      - { label: 置顶, field: pinned, pattern: true }
+    view_groups:
+      - { label: 分类, field: category }
+    bulk_edit:
+      fields: [draft, pinned, category, comments]
     description: 内容保存到私有仓库。填写访问密码即可加锁，留空则公开；管理员可直接编辑正文和修改密码。关闭草稿后保存，网站会自动发布。
     fields:
       - { name: title, label: 标题, widget: string }
@@ -58,6 +66,8 @@ collections:
       - { name: image, label: 封面, widget: image, required: false }
       - { name: category, label: 分类, widget: string, required: false }
       - { name: tags, label: 标签, widget: list, required: false }
+      - { name: lang, label: 文章语言, widget: select, options: ['', zh_CN, zh_TW, en, ja, ko], required: false, hint: 留空跟随站点语言 }
+      - { name: comments, label: 允许评论, widget: boolean, default: true, required: false }
       - name: password
         label: 文章访问密码
         widget: string
@@ -200,6 +210,7 @@ collections:
                 label: 全屏首页
                 widget: object
                 fields:
+                  - { name: enable, label: 启用全屏首页, widget: boolean, default: true }
                   - { name: headline, label: 大标题, widget: string, required: false }
                   - { name: subhead, label: 小标题, widget: string, required: false }
                   - name: backgroundImage
@@ -226,6 +237,28 @@ collections:
                     public_folder: assets/images
                     media_libraries: *assetImageLibrary
                   - { name: position, label: 图片位置, widget: select, options: [top, center, bottom] }
+                  - name: credit
+                    label: 图片署名
+                    widget: object
+                    collapsed: true
+                    fields:
+                      - { name: enable, label: 显示署名, widget: boolean }
+                      - { name: text, label: 署名文字, widget: string, required: false }
+                      - { name: url, label: 来源链接, widget: string, required: false }
+              - name: hero
+                label: 内页横幅文字
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: enable, label: 显示文字, widget: boolean }
+                  - { name: title, label: 标题, widget: string, required: false }
+                  - { name: subtitle, label: 副标题, widget: string, required: false }
+              - name: favicon
+                label: 网站图标
+                widget: list
+                fields:
+                  - { name: src, label: 图标文件, widget: image }
+                  - { name: sizes, label: 尺寸, widget: string, required: false }
               - { name: wallpaperMode, label: 默认背景模式, widget: select, options: [{ label: 横幅, value: banner }, { label: 全屏, value: fullscreen }, { label: 无背景, value: none }] }
               - { name: postLayout, label: 默认文章布局, widget: select, options: [{ label: 列表, value: list }, { label: 网格, value: grid }] }
               - { name: fontMode, label: 默认字体, widget: select, options: [{ label: 衬线, value: serif }, { label: 无衬线, value: sans }] }
@@ -277,12 +310,28 @@ collections:
               - { name: title, label: 标题, widget: string }
               - { name: content, label: 内容, widget: text, required: false }
               - { name: closable, label: 允许关闭, widget: boolean }
+              - name: link
+                label: 公告链接
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { name: enable, label: 显示链接, widget: boolean, default: false }
+                  - { name: text, label: 文字, widget: string, required: false }
+                  - { name: url, label: 链接, widget: string, required: false }
+                  - { name: external, label: 新窗口打开, widget: boolean, default: false }
           - name: music
-            label: 顶栏音乐播放器
+            label: 全站音乐播放器
             widget: object
             collapsed: true
             fields:
               - { name: enable, label: 显示播放器, widget: boolean }
+              - { name: mode, label: 默认音源, widget: select, options: [{ label: 网易云歌单, value: netease }, { label: 本地曲目, value: local }], default: netease }
+              - { name: defaultPlaylistId, label: 默认网易云歌单 ID, widget: string, required: false, pattern: ['^[0-9]*$', 请填写数字歌单ID] }
+              - { name: volume, label: 默认音量, widget: number, value_type: float, min: 0, max: 1, step: 0.05, default: 0.65 }
+              - { name: showLyrics, label: 显示歌词, widget: boolean, default: true }
+              - { name: api, label: Meting 接口, widget: string, hint: '支持 :server、:type、:id 占位符。请只填公开接口，不要填写令牌。' }
+              - { name: fallbackApis, label: 备用接口, widget: list, required: false }
               - name: tracks
                 label: 曲目
                 widget: list
@@ -293,3 +342,43 @@ collections:
                   - { name: artist, label: 歌手, widget: string }
                   - { name: url, label: 音频文件, widget: file }
                   - { name: cover, label: 封面, widget: image, required: false }
+                  - { name: lrc, label: LRC 歌词或歌词链接, widget: text, required: false }
+
+          - name: navigation
+            label: 主导航与排序
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { name: name, label: 名称, widget: string }
+              - { name: url, label: 链接, widget: string, pattern: ['^(/|https?://)', 使用站内路径或HTTP网址] }
+              - { name: external, label: 新窗口打开, widget: boolean, default: false, required: false }
+          - name: comments
+            label: 评论服务
+            widget: object
+            collapsed: true
+            hint: 选择已部署的评论服务并填写参数。这里只填写公开客户端配置，不填写管理密码或密钥。
+            fields:
+              - { name: enable, label: 开启评论, widget: boolean }
+              - { name: provider, label: 服务, widget: select, options: [giscus, twikoo, waline] }
+              - name: giscus
+                label: Giscus
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: repo, label: GitHub 仓库, widget: string, required: false }
+                  - { name: repoId, label: 仓库 ID, widget: string, required: false }
+                  - { name: category, label: 讨论分类, widget: string, required: false }
+                  - { name: categoryId, label: 分类 ID, widget: string, required: false }
+              - name: twikoo
+                label: Twikoo
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: envId, label: 环境 ID 或服务器地址, widget: string, required: false }
+                  - { name: region, label: 地域, widget: string, required: false }
+              - name: waline
+                label: Waline
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: serverURL, label: 服务器地址, widget: string, required: false }
