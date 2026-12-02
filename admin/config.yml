@@ -204,6 +204,13 @@ collections:
             fields:
               - { name: title, label: 站名, widget: string }
               - { name: subtitle, label: 副标题, widget: string, required: false }
+              - name: favicon
+                label: 网站图标（浏览器标签页）
+                widget: list
+                hint: 单独设置浏览器标签页图标，与个人头像无关。建议上传体积较小的静态图片。
+                fields:
+                  - { name: src, label: 网站图标文件, widget: image, default: /images/logo.jpg }
+                  - { name: sizes, label: 尺寸, widget: string, required: false, hint: 如 32x32；不确定时可留空。 }
               - { name: siteStartDate, label: 建站日期, widget: datetime, type: date, format: YYYY-MM-DD }
               - { name: lang, label: 语言, widget: select, options: [zh_CN, zh_TW, en, ja, ko, es, th, vi, tr, id] }
               - name: fullscreenHome
@@ -253,12 +260,6 @@ collections:
                   - { name: enable, label: 显示文字, widget: boolean }
                   - { name: title, label: 标题, widget: string, required: false }
                   - { name: subtitle, label: 副标题, widget: string, required: false }
-              - name: favicon
-                label: 网站图标
-                widget: list
-                fields:
-                  - { name: src, label: 图标文件, widget: image }
-                  - { name: sizes, label: 尺寸, widget: string, required: false }
               - { name: wallpaperMode, label: 默认背景模式, widget: select, options: [{ label: 横幅, value: banner }, { label: 全屏, value: fullscreen }, { label: 无背景, value: none }] }
               - { name: postLayout, label: 默认文章布局, widget: select, options: [{ label: 列表, value: list }, { label: 网格, value: grid }] }
               - { name: fontMode, label: 默认字体, widget: select, options: [{ label: 衬线, value: serif }, { label: 无衬线, value: sans }] }
@@ -290,7 +291,7 @@ collections:
             widget: object
             fields:
               - { name: name, label: 昵称, widget: string }
-              - { name: avatar, label: 头像, widget: image }
+              - { name: avatar, label: 个人头像, widget: image, hint: 显示在个人资料卡中，与网站图标独立。 }
               - { name: bio, label: 简介, widget: text, required: false }
               - name: links
                 label: 社交链接
