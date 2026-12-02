@@ -1,0 +1,193 @@
+---
+import { Icon } from "astro-icon/components";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { url } from "@utils/url-utils";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
+---
+
+<WidgetLayout name={i18n(I18nKey.calendar)} id="calendar-widget" class={className} style={style}>
+	<post-calendar
+		class="block px-1"
+		data-api-url={url("/api/allPostMeta.json")}
+		data-post-prefix={url("/posts/")}
+	>
+		<div class="flex items-center justify-between mb-2">
+			<button type="button" data-cal-prev aria-label="上个月" class="btn-plain rounded-lg w-7 h-7 active:scale-90">
+				<Icon name="material-symbols:chevron-left-rounded" class="text-lg" />
+			</button>
+			<button type="button" data-cal-title class="btn-plain rounded-lg px-2 h-7 text-xs font-bold text-90"></button>
+			<button type="button" data-cal-next aria-label="下个月" class="btn-plain rounded-lg w-7 h-7 active:scale-90">
+				<Icon name="material-symbols:chevron-right-rounded" class="text-lg" />
+			</button>
+		</div>
+		<div class="grid grid-cols-7 gap-1 text-center text-[0.7rem] text-50 mb-1">
+			{weekDays.map((day) => <span class="py-0.5">{day}</span>)}
+		</div>
+		<div data-cal-grid class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+		<div data-cal-posts class="mt-2.5 hidden border-t border-[var(--line-divider)] pt-2 space-y-1"></div>
+	</post-calendar>
+</WidgetLayout>
+
+<script>
+	type CalendarPost = {
+		slug: string;
+		title: string;
+		published: string;
+	};
+
+	class PostCalendar extends HTMLElement {
+		posts: CalendarPost[] = [];
+		byDate = new Map<string, CalendarPost[]>();
+		year = new Date().getFullYear();
+		month = new Date().getMonth();
+		selectedDate = "";
+
+		async connectedCallback() {
+			this.querySelector("[data-cal-prev]")?.addEventListener("click", this.prevMonth);
+			this.querySelector("[data-cal-next]")?.addEventListener("click", this.nextMonth);
+			this.querySelector("[data-cal-title]")?.addEventListener("click", this.jumpLatest);
+			await this.loadPosts();
+		}
+
+		disconnectedCallback() {
+			this.querySelector("[data-cal-prev]")?.removeEventListener("click", this.prevMonth);
+			this.querySelector("[data-cal-next]")?.removeEventListener("click", this.nextMonth);
+			this.querySelector("[data-cal-title]")?.removeEventListener("click", this.jumpLatest);
+		}
+
+		async loadPosts() {
+			try {
+				const response = await fetch(this.dataset.apiUrl || "/api/allPostMeta.json");
+				if (!response.ok) return;
+				this.posts = await response.json();
+				this.byDate.clear();
+				for (const post of this.posts) {
+					const list = this.byDate.get(post.published) || [];
+					list.push(post);
+					this.byDate.set(post.published, list);
+				}
+				if (this.posts.length > 0) {
+					const [y, m] = this.posts[0].published.split("-").map(Number);
+					if (y && m) {
+						this.year = y;
+						this.month = m - 1;
+					}
+				}
+				this.render();
+			} catch {}
+		}
+
+		prevMonth = () => {
+			if (this.month === 0) {
+				this.year -= 1;
+				this.month = 11;
+			} else {
+				this.month -= 1;
+			}
+			this.selectedDate = "";
+			this.render();
+		};
+
+		nextMonth = () => {
+			if (this.month === 11) {
+				this.year += 1;
+				this.month = 0;
+			} else {
+				this.month += 1;
+			}
+			this.selectedDate = "";
+			this.render();
+		};
+
+		jumpLatest = () => {
+			if (this.posts.length > 0) {
+				const [y, m] = this.posts[0].published.split("-").map(Number);
+				if (y && m) {
+					this.year = y;
+					this.month = m - 1;
+				}
+			} else {
+				const now = new Date();
+				this.year = now.getFullYear();
+				this.month = now.getMonth();
+			}
+			this.selectedDate = "";
+			this.render();
+		};
+
+		render() {
+			const titleEl = this.querySelector<HTMLElement>("[data-cal-title]");
+			const gridEl = this.querySelector<HTMLElement>("[data-cal-grid]");
+			const postsEl = this.querySelector<HTMLElement>("[data-cal-posts]");
+			if (!titleEl || !gridEl || !postsEl) return;
+
+			titleEl.textContent = `${this.year} 年 ${this.month + 1} 月`;
+			gridEl.replaceChildren();
+
+			const firstDay = new Date(this.year, this.month, 1).getDay();
+			const daysInMonth = new Date(this.year, this.month + 1, 0).getDate();
+			const pad = (n: number) => String(n).padStart(2, "0");
+
+			for (let blank = 0; blank < firstDay; blank++) {
+				gridEl.append(document.createElement("span"));
+			}
+
+			for (let day = 1; day <= daysInMonth; day++) {
+				const key = `${this.year}-${pad(this.month + 1)}-${pad(day)}`;
+				const dayPosts = this.byDate.get(key);
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.textContent = String(day);
+				btn.className = "h-7 w-full rounded-md text-xs transition flex items-center justify-center relative";
+				if (dayPosts && dayPosts.length > 0) {
+					const isSelected = this.selectedDate === key;
+					btn.classList.add(
+						isSelected ? "bg-[var(--primary)]" : "bg-[var(--btn-regular-bg)]",
+						isSelected ? "text-white" : "text-[var(--primary)]",
+						"font-bold",
+						"cursor-pointer",
+					);
+					btn.title = `${key} (${dayPosts.length} 篇)`;
+					btn.addEventListener("click", () => {
+						this.selectedDate = this.selectedDate === key ? "" : key;
+						this.render();
+					});
+				} else {
+					btn.classList.add("text-50", "cursor-default");
+					btn.disabled = true;
+				}
+				gridEl.append(btn);
+			}
+
+			const selected = this.selectedDate ? this.byDate.get(this.selectedDate) : undefined;
+			if (selected && selected.length > 0) {
+				postsEl.classList.remove("hidden");
+				postsEl.replaceChildren();
+				const prefix = this.dataset.postPrefix || "/posts/";
+				for (const item of selected) {
+					const link = document.createElement("a");
+					link.href = `${prefix}${item.slug}/`;
+					link.textContent = item.title;
+					link.className = "block truncate rounded-lg px-2 py-1.5 text-xs text-75 hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)] transition";
+					postsEl.append(link);
+				}
+			} else {
+				postsEl.classList.add("hidden");
+				postsEl.replaceChildren();
+			}
+		}
+	}
+
+	if (!customElements.get("post-calendar")) {
+		customElements.define("post-calendar", PostCalendar);
+	}
+</script>

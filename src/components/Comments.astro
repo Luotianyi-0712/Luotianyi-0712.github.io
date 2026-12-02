@@ -1,0 +1,124 @@
+---
+import { giscusConfig } from "@/config";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
+const configured = Boolean(giscusConfig.repo.trim() && giscusConfig.repoId.trim() && giscusConfig.categoryId.trim());
+---
+
+{giscusConfig.enable && <section id="post-comments" class="card-base rounded-[var(--radius-large)] px-6 md:px-9 py-6 mb-4 onload-animation scroll-mt-24" aria-label={i18n(I18nKey.comments)} data-pagefind-ignore="all">
+	<h2 class="font-bold text-xl text-90 mb-4 relative ml-4 before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)] before:absolute before:left-[-1rem] before:top-[0.35rem]">
+		{i18n(I18nKey.comments)}
+	</h2>
+	{!configured ? <div class="rounded-xl bg-[var(--license-block-bg)] text-50 px-5 py-4 text-sm">
+		评论功能暂未开启。
+	</div> : <giscus-comments class="block min-w-0" data-config={JSON.stringify(giscusConfig)} data-pathname={Astro.url.pathname}>
+		<p data-giscus-status class="text-50 mb-3 text-sm" role="status" aria-live="polite">正在载入评论…</p>
+		<button data-giscus-retry hidden type="button" class="btn-regular mb-4 rounded-lg px-4 h-9 text-sm font-medium active:scale-95">重新载入</button>
+		<div class="giscus min-w-0"></div>
+		<script is:inline>
+			(() => {
+				if (customElements.get("giscus-comments")) return;
+				class GiscusComments extends HTMLElement {
+					connectedCallback() {
+						this.themeObserver = new MutationObserver(() => this.applyTheme());
+						this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+						this.frameObserver = new MutationObserver(() => {
+							const frame = this.querySelector("iframe.giscus-frame");
+							if (!frame || frame === this.frame) return;
+							this.frame = frame;
+							frame.addEventListener("load", () => {
+								this.applyTheme();
+								this.setStatus("");
+							}, { once: true });
+							this.applyTheme();
+						});
+						this.frameObserver.observe(this.querySelector(".giscus"), { childList: true, subtree: true });
+						this.querySelector("[data-giscus-retry]")?.addEventListener("click", this.retry);
+						this.mount();
+					}
+
+					disconnectedCallback() {
+						this.themeObserver?.disconnect();
+						this.frameObserver?.disconnect();
+						this.querySelector("[data-giscus-retry]")?.removeEventListener("click", this.retry);
+						this.loadedPath = undefined;
+						this.frame = undefined;
+					}
+
+					retry = () => this.mount(true);
+
+					setStatus(message) {
+						const status = this.querySelector("[data-giscus-status]");
+						if (status) status.textContent = message;
+					}
+
+					theme() {
+						return document.documentElement.classList.contains("dark") ? "dark_dimmed" : "light";
+					}
+
+					applyTheme() {
+						this.querySelector("iframe.giscus-frame")?.contentWindow?.postMessage({ giscus: { setConfig: { theme: this.theme() } } }, "https://giscus.app");
+					}
+
+					mount(force = false) {
+						if (!this.isConnected) return;
+						const pathname = this.dataset.pathname;
+						const container = this.querySelector(".giscus");
+						if (!container || (!force && this.loadedPath === pathname && container.childElementCount)) return;
+						const config = JSON.parse(this.dataset.config);
+						this.loadedPath = pathname;
+						this.frame = undefined;
+						container.replaceChildren();
+						this.setStatus("正在载入评论…");
+						const retry = this.querySelector("[data-giscus-retry]");
+						if (retry) retry.hidden = true;
+						const script = document.createElement("script");
+						script.src = "https://giscus.app/client.js";
+						script.async = true;
+						script.crossOrigin = "anonymous";
+						const attributes = {
+							"data-repo": config.repo,
+							"data-repo-id": config.repoId,
+							"data-category": config.category,
+							"data-category-id": config.categoryId,
+							"data-mapping": config.mapping === "pathname" ? "specific" : config.mapping,
+							"data-term": config.mapping === "pathname" ? pathname : "",
+							"data-strict": "1",
+							"data-reactions-enabled": config.reactionsEnabled,
+							"data-emit-metadata": config.emitMetadata,
+							"data-input-position": config.inputPosition,
+							"data-theme": this.theme(),
+							"data-lang": config.lang,
+							"data-loading": "lazy",
+							"data-swup-ignore-script": "",
+						};
+						for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);
+						script.addEventListener("error", () => {
+							this.setStatus("评论暂时未能加载，请稍后重试。");
+							if (retry) retry.hidden = false;
+						}, { once: true });
+						container.append(script);
+					}
+				}
+				customElements.define("giscus-comments", GiscusComments);
+				const refresh = () => document.querySelectorAll("giscus-comments").forEach((element) => element.mount());
+				let registeredSwup;
+				const register = () => {
+					if (!window.swup?.hooks || registeredSwup === window.swup) return;
+					registeredSwup = window.swup;
+					registeredSwup.hooks.on("content:replace", refresh);
+					registeredSwup.hooks.on("page:view", refresh);
+				};
+				document.addEventListener("swup:enable", register);
+				document.addEventListener("swup:content:replace", refresh);
+				document.addEventListener("swup:page:view", refresh);
+				register();
+			})();
+		</script>
+	</giscus-comments>}
+</section>}
+
+<style>
+	giscus-comments [hidden] { display: none; }
+</style>

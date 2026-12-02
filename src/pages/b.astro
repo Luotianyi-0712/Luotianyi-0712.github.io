@@ -1,0 +1,21 @@
+---
+import { url } from "@utils/url-utils";
+
+const target = url("/blog/");
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="refresh" content={`0;url=${target}`} />
+		<link rel="canonical" href={target} />
+		<title>跳转中…</title>
+	</head>
+	<body>
+		<script is:inline define:vars={{ target }}>
+			window.location.replace(target);
+		</script>
+		<p>正在前往 <a href={target}>博客</a>…</p>
+	</body>
+</html>

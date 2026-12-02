@@ -1,0 +1,150 @@
+---
+import { getEntry, render } from "astro:content";
+import FloatingControls from "@components/control/FloatingControls.astro";
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import Navbar from "@components/Navbar.astro";
+import { profileConfig, siteConfig } from "@/config";
+import Layout from "@layouts/Layout.astro";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+const currentYear = new Date().getFullYear();
+const homeConfig = siteConfig.fullscreenHome;
+const bgSrc = homeConfig.backgroundImage || siteConfig.banner.src;
+const homeEntry = homeConfig.showIntro ? await getEntry("spec", "home") : null;
+const renderedHome = homeEntry ? await render(homeEntry) : null;
+const HomeContent = renderedHome?.Content;
+---
+
+<Layout isFullscreenHome={true}>
+	<Navbar slot="navbar" />
+
+	<div class="relative min-h-screen w-full text-white">
+		<!-- Fixed fullscreen background (configurable via siteConfig.fullscreenHome.backgroundImage) -->
+		<div class="fixed inset-0 -z-20 overflow-hidden bg-black">
+			<ImageWrapper
+				src={bgSrc}
+				alt="首页背景"
+				class="h-full w-full object-cover object-center scale-[1.01]"
+			/>
+			<div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50"></div>
+		</div>
+
+		<!-- First screen: 100svh fullscreen hero -->
+		<section class="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center select-none">
+			<div class="onload-animation max-w-2xl">
+				{homeConfig.headline && (
+					<h1 class="text-5xl sm:text-6xl md:text-7xl font-normal tracking-[0.12em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
+						{homeConfig.headline}
+					</h1>
+				)}
+				{homeConfig.subhead && (
+					<p class="mt-3 text-xl sm:text-2xl tracking-[0.16em] text-white/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.55)]">
+						{homeConfig.subhead}
+					</p>
+				)}
+			</div>
+
+			{homeConfig.showScrollHint && HomeContent && (
+				<a
+					href="#home-intro"
+					aria-label="向下阅读"
+					class="home-scroll-hint absolute bottom-8 left-1/2 -translate-x-1/2 flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition hover:text-white"
+				>
+					<Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-3xl" />
+				</a>
+			)}
+		</section>
+
+		<!-- Second screen: Customizable Markdown content (src/content/spec/home.md) -->
+		<section id="home-intro" class="relative bg-black/65 backdrop-blur-[3px] border-t border-white/10">
+			{HomeContent && (
+				<div class="home-markdown mx-auto max-w-3xl px-6 py-20 md:px-10 md:py-24">
+					<HomeContent />
+				</div>
+			)}
+
+			<footer class="border-t border-white/10 py-8 text-center text-xs text-white/60 px-6 space-y-1.5">
+				<div>
+					&copy; 2023 - {currentYear} {profileConfig.name} · {siteConfig.title} ·
+					<a class="hover:text-white transition mx-1" href={url("/rss/")}>RSS</a> /
+					<a class="hover:text-white transition mx-1" target="_blank" href={url("/atom.xml")}>Atom</a> /
+					<a class="hover:text-white transition mx-1" target="_blank" href={url("/sitemap-index.xml")}>Sitemap</a>
+				</div>
+				{siteConfig.icp?.enable && (
+					<div>
+						<a class="hover:text-white transition" href={siteConfig.icp.url} target="_blank" rel="noopener noreferrer">{siteConfig.icp.text}</a>
+					</div>
+				)}
+				<div>
+					Powered by <a class="hover:text-white transition" target="_blank" href="https://astro.build">Astro</a> &amp;
+					<a class="hover:text-white transition" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+				</div>
+			</footer>
+		</section>
+
+		<FloatingControls />
+	</div>
+</Layout>
+
+<style>
+	.home-markdown :global(h1),
+	.home-markdown :global(h2) {
+		position: relative;
+		padding-left: 1rem;
+		margin-top: 3.5rem;
+		margin-bottom: 1.5rem;
+		font-size: 1.875rem;
+		line-height: 2.35rem;
+		font-weight: 700;
+		color: #ffffff;
+	}
+	.home-markdown :global(section:first-child > h1:first-child),
+	.home-markdown :global(section:first-child > h2:first-child),
+	.home-markdown :global(> h1:first-child),
+	.home-markdown :global(> h2:first-child) {
+		margin-top: 0;
+	}
+	.home-markdown :global(h1::before),
+	.home-markdown :global(h2::before) {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 0.25rem;
+		bottom: 0.25rem;
+		width: 0.25rem;
+		border-radius: 9999px;
+		background: var(--primary);
+	}
+	.home-markdown :global(h3) {
+		margin-top: 2rem;
+		margin-bottom: 1rem;
+		font-size: 1.125rem;
+		line-height: 1.9rem;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.95);
+	}
+	.home-markdown :global(p) {
+		margin-bottom: 1.15rem;
+		font-size: 1rem;
+		line-height: 2rem;
+		color: rgba(255, 255, 255, 0.88);
+	}
+	.home-markdown :global(hr) {
+		margin: 2.5rem 0;
+		border-color: rgba(255, 255, 255, 0.15);
+	}
+	.home-markdown :global(a.anchor) {
+		display: none;
+	}
+	.home-scroll-hint {
+		animation: home-float 2.2s ease-in-out infinite;
+	}
+	@keyframes home-float {
+		0%, 100% { transform: translate(-50%, 0); opacity: 0.65; }
+		50% { transform: translate(-50%, 6px); opacity: 1; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.home-scroll-hint { animation: none; }
+	}
+</style>

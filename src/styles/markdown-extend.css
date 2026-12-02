@@ -1,0 +1,188 @@
+.custom-md blockquote.admonition {
+    border-inline-start-color: var(--admonition-color, var(--line-color));
+}
+
+.custom-md .admonition .bdm-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: -0.5rem;
+    color: var(--admonition-color);
+    font-weight: 600;
+}
+
+.custom-md .admonition .bdm-title::before {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    content: "";
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-image: var(--admonition-icon);
+}
+
+.custom-md .bdm-tip {
+    --admonition-color: var(--admonitions-color-tip);
+    --admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0l-1 2H9z'/%3E%3C/svg%3E");
+}
+
+.custom-md .bdm-note {
+    --admonition-color: var(--admonitions-color-note);
+    --admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6m0-11v2'/%3E%3C/svg%3E");
+}
+
+.custom-md .bdm-important {
+    --admonition-color: var(--admonitions-color-important);
+    --admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M4 3h16v14H9l-5 4zm8 4v5m0 2v1'/%3E%3C/svg%3E");
+}
+
+.custom-md .bdm-warning {
+    --admonition-color: var(--admonitions-color-warning);
+    --admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='m12 3 10 18H2zm0 6v5m0 2v1'/%3E%3C/svg%3E");
+}
+
+.custom-md .bdm-caution {
+    --admonition-color: var(--admonitions-color-caution);
+    --admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M8 2h8l6 6v8l-6 6H8l-6-6V8zm4 4v8m0 2v2'/%3E%3C/svg%3E");
+}
+
+.custom-md img, .custom-md iframe {
+    max-width: 100%;
+    border-radius: var(--radius-large);
+}
+
+.custom-md iframe {
+    margin-inline: auto;
+}
+
+.custom-md hr {
+    border-color: var(--line-divider);
+    border-style: solid;
+}
+
+a.card-github {
+    position: relative;
+    display: block;
+    margin-block: 0.75rem;
+    border-radius: var(--radius-large);
+    background: var(--license-block-bg);
+    padding: 1.1rem 1.5rem;
+    color: var(--tw-prose-body);
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+a.card-github:hover {
+    background: var(--btn-regular-bg-hover);
+}
+
+.card-github .gc-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--tw-prose-headings);
+    font-size: 1.125rem;
+}
+
+.card-github .gc-titlebar-left, .card-github .gc-owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-github .gc-repo {
+    font-weight: 600;
+}
+
+.card-github .gc-avatar {
+    display: block;
+    overflow: hidden;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--btn-regular-bg);
+    background-size: cover;
+}
+
+.card-github .gc-description {
+    margin-bottom: 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+.card-github .gc-infobar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    width: fit-content;
+    color: var(--tw-prose-body);
+    opacity: 0.85;
+    font-size: 0.8125rem;
+}
+
+.card-github .gc-language {
+    display: none;
+}
+
+.card-github :is(.gc-stars, .gc-forks, .gc-license, .github-logo)::before {
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.35rem;
+    background: currentColor;
+    content: "";
+    vertical-align: -0.2em;
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+}
+
+.card-github .gc-stars::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3C/svg%3E");
+}
+
+.card-github .gc-forks::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='6' cy='4' r='2'/%3E%3Ccircle cx='18' cy='4' r='2'/%3E%3Ccircle cx='12' cy='20' r='2'/%3E%3Cpath d='M6 6v3q0 3 6 3t6-3V6m-6 6v6'/%3E%3C/svg%3E");
+}
+
+.card-github .gc-license::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M12 2v18M5 21h14M3 6h18M6 6l-4 8h8zm12 0-4 8h8z'/%3E%3C/svg%3E");
+}
+
+.card-github .github-logo::before {
+    margin-right: 0;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 0 0-3.5 21.4c.5.1.7-.2.7-.5v-2.1c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.6 1.1 1.6 1.1 1 1.6 2.4 1.2 3 .9.1-.7.4-1.2.7-1.4-2.3-.3-4.6-1.1-4.6-5a4 4 0 0 1 1.1-2.8 3.7 3.7 0 0 1 .1-2.8s.9-.3 3 1.1a10 10 0 0 1 5.5 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.8a4 4 0 0 1 1.1 2.8c0 3.9-2.4 4.7-4.6 5 .4.4.7 1 .7 2v2.9c0 .3.2.6.7.5A11 11 0 0 0 12 1'/%3E%3C/svg%3E");
+}
+
+a.card-github.fetch-waiting {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.card-github.fetch-waiting :is(.gc-description, .gc-infobar, .gc-avatar) {
+    border-radius: 0.25rem;
+    background: var(--line-color);
+    color: transparent;
+    animation: pulsate 2s ease-in-out infinite;
+    user-select: none;
+}
+
+.card-github.fetch-waiting :is(.gc-description, .gc-infobar)::before {
+    background: transparent;
+}
+
+a.card-github.fetch-error {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@keyframes pulsate {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.65; }
+}

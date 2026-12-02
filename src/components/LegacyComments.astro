@@ -1,0 +1,35 @@
+---
+import archivedComments from "@/data/legacy-comments.json";
+
+interface Props {
+	slug: string;
+}
+
+const { slug } = Astro.props;
+const comments = archivedComments[slug as keyof typeof archivedComments] ?? [];
+const formatDate = (date: string) => new Intl.DateTimeFormat("zh-CN", {
+	timeZone: "Asia/Shanghai",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	hour: "2-digit",
+	minute: "2-digit",
+}).format(new Date(date));
+---
+
+{comments.length > 0 && (
+	<section class="card-base px-6 md:px-9 py-6 mb-4 onload-animation" aria-label="旧站评论" data-pagefind-ignore="all">
+		<h2 class="font-bold text-xl text-90 mb-5">旧站评论 <span class="text-50 text-sm font-normal">{comments.length}</span></h2>
+		<ol class="space-y-5">
+			{comments.map((comment) => (
+				<li id={`legacy-comment-${comment.id}`} class="border-b border-[var(--line-divider)] pb-5 last:border-0 last:pb-0">
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
+						<span class="font-bold text-75">{comment.author}</span>
+						<time datetime={comment.date} class="text-50 text-xs">{formatDate(comment.date)}</time>
+					</div>
+					<div class="text-75 text-sm leading-7 break-words" set:html={comment.html} />
+				</li>
+			))}
+		</ol>
+	</section>
+)}

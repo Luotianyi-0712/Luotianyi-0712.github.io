@@ -1,0 +1,25 @@
+---
+
+import { profileConfig, siteConfig } from "../config";
+import { url } from "../utils/url-utils";
+
+const currentYear = new Date().getFullYear();
+---
+
+<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
+<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
+    <div class="transition text-50 text-sm text-center">
+        &copy; 2023 - <span id="copyright-year">{currentYear}</span> {profileConfig.name} · {siteConfig.title}. /
+        <a class="transition link text-[var(--primary)] font-medium" href={url('rss/')}>RSS</a> /
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('atom.xml')}>Atom</a> /
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+        {siteConfig.icp?.enable && (
+            <>
+                <a class="transition link text-[var(--primary)] font-medium" href={siteConfig.icp.url} target="_blank" rel="noopener noreferrer">{siteConfig.icp.text}</a><br>
+            </>
+        )}
+        Powered by
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+    </div>
+</div>

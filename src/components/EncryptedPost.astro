@@ -1,0 +1,112 @@
+---
+import { ENCRYPTION_ITERATIONS, type EncryptedPayload } from "@utils/crypto";
+
+interface Props {
+	slug: string;
+	encryptedPayload: EncryptedPayload;
+	hint?: string;
+}
+
+const { slug, encryptedPayload, hint } = Astro.props;
+const inputId = `post-password-${encodeURIComponent(slug)}`;
+---
+
+<encrypted-post class="block" data-slug={slug} data-payload={JSON.stringify(encryptedPayload)} data-iterations={ENCRYPTION_ITERATIONS} data-pagefind-ignore="all">
+	<div data-unlock-card class="mx-auto my-6 max-w-md rounded-xl bg-[var(--license-block-bg)] px-6 py-8 text-center md:px-8">
+		<h2 class="text-90 text-xl font-bold">文章已加密</h2>
+		<p class="text-50 mt-2 text-sm">请输入密码查看正文。</p>
+		{hint && <p id={`${inputId}-hint`} class="text-50 mt-2 text-xs">提示：{hint}</p>}
+		<form data-unlock-form class="mt-6 text-left">
+			<label for={inputId} class="text-50 mb-2 block text-xs font-medium">文章密码</label>
+			<div class="flex gap-2">
+				<input id={inputId} name="password" type="password" required autocomplete="current-password" aria-describedby={`${inputId}-status${hint ? ` ${inputId}-hint` : ""}`} class="text-90 min-w-0 flex-1 rounded-lg bg-[var(--card-bg)] border border-[var(--line-divider)] px-3 h-10 text-sm outline-none focus:border-[var(--primary)]" />
+				<button type="submit" class="btn-regular shrink-0 rounded-lg h-10 px-4 text-sm font-medium active:scale-95 disabled:cursor-wait disabled:opacity-50">解锁</button>
+			</div>
+			<p id={`${inputId}-status`} data-unlock-status role="status" aria-live="polite" class="text-50 mt-3 min-h-5 text-xs leading-5"></p>
+		</form>
+		<noscript><p class="text-50 mt-3 text-xs leading-6">需要启用 JavaScript，才能在浏览器中解锁正文。</p></noscript>
+	</div>
+	<div data-unlocked-content hidden tabindex="-1" class="prose dark:prose-invert prose-base custom-md !max-w-none outline-none"></div>
+	<script is:inline>
+		(() => {
+			if (customElements.get("encrypted-post")) return;
+			class EncryptedPost extends HTMLElement {
+				connectedCallback() {
+					this.form = this.querySelector("[data-unlock-form]");
+					this.input = this.querySelector('input[name="password"]');
+					this.status = this.querySelector("[data-unlock-status]");
+					this.content = this.querySelector("[data-unlocked-content]");
+					this.storageKey = `post-password:${this.dataset.slug}`;
+					this.form?.addEventListener("submit", this.submit);
+					if (!window.crypto?.subtle) {
+						this.status.textContent = "此浏览器无法解密，请使用支持 Web Crypto 的浏览器并通过 HTTPS 访问。";
+						this.form.querySelector("button").disabled = true;
+						return;
+					}
+					try {
+						const cached = sessionStorage.getItem(this.storageKey);
+						if (cached) void this.unlock(cached, true);
+					} catch {}
+				}
+
+				disconnectedCallback() {
+					this.form?.removeEventListener("submit", this.submit);
+				}
+
+				submit = (event) => {
+					event.preventDefault();
+					if (this.input.value && !this.busy) void this.unlock(this.input.value, false);
+				};
+
+				async unlock(password, cached) {
+					if (this.busy) return;
+					this.busy = true;
+					const button = this.form.querySelector("button");
+					button.disabled = true;
+					this.input.setAttribute("aria-invalid", "false");
+					this.status.textContent = "正在解锁…";
+					try {
+						const payload = JSON.parse(this.dataset.payload);
+						const decode = (value) => Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+						const keyMaterial = await window.crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+						const key = await window.crypto.subtle.deriveKey({ name: "PBKDF2", salt: decode(payload.salt), iterations: Number(this.dataset.iterations), hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+						const plaintext = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(payload.iv), tagLength: 128 }, key, decode(payload.ciphertext));
+						if (!this.isConnected) return;
+						let html = new TextDecoder("utf-8", { fatal: true }).decode(plaintext);
+						if (payload.format === "cms-v1") {
+							const cmsContent = JSON.parse(html);
+							if (
+								!cmsContent ||
+								Array.isArray(cmsContent) ||
+								typeof cmsContent !== "object" ||
+								cmsContent.version !== 1 ||
+								typeof cmsContent.html !== "string" ||
+								typeof cmsContent.source !== "string" ||
+								(cmsContent.sourceFormat !== "markdown" && cmsContent.sourceFormat !== "html")
+							) throw new Error("Invalid encrypted CMS content.");
+							html = cmsContent.html;
+						} else if (payload.format !== undefined) {
+							throw new Error("Unsupported encrypted content format.");
+						}
+						this.content.innerHTML = html;
+						this.content.hidden = false;
+						this.querySelector("[data-unlock-card]").hidden = true;
+						this.input.value = "";
+						try { sessionStorage.setItem(this.storageKey, password); } catch {}
+						if (!cached) this.content.focus({ preventScroll: true });
+						this.dispatchEvent(new CustomEvent("post:unlocked", { bubbles: true, detail: { slug: this.dataset.slug } }));
+					} catch {
+						try { sessionStorage.removeItem(this.storageKey); } catch {}
+						this.status.textContent = cached ? "缓存密码已失效，请重新输入。" : "密码不正确，请再试一次。";
+						this.input.setAttribute("aria-invalid", "true");
+						if (!cached) this.input.select();
+					} finally {
+						this.busy = false;
+						button.disabled = false;
+					}
+				}
+			}
+			customElements.define("encrypted-post", EncryptedPost);
+		})();
+	</script>
+</encrypted-post>

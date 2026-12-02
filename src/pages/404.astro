@@ -1,0 +1,19 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+---
+
+<MainGridLayout title={i18n(I18nKey.notFound)}>
+	<section class="card-base rounded-[var(--radius-large)] flex min-h-[28rem] flex-col items-center justify-center px-6 py-12 mb-4 text-center onload-animation">
+		<img src={url("/images/404.png")} alt="404" class="mb-4 max-h-44 w-auto rounded-xl object-contain" />
+		<h1 class="text-90 text-5xl md:text-6xl font-bold">404</h1>
+		<p class="text-50 mb-7 mt-3 text-sm">{i18n(I18nKey.notFound)}</p>
+		<div class="flex flex-wrap justify-center gap-3">
+			<a href={url("/")} class="btn-regular rounded-lg h-10 px-5 text-sm font-medium active:scale-95">返回主页</a>
+			<a href={url("/blog/")} class="btn-plain rounded-lg h-10 px-5 text-sm font-medium active:scale-95">进入博客</a>
+			<a href={url("/archive/")} class="btn-plain rounded-lg h-10 px-5 text-sm font-medium active:scale-95">归档</a>
+		</div>
+	</section>
+</MainGridLayout>

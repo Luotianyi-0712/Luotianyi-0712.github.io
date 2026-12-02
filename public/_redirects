@@ -1,0 +1,8 @@
+/b /blog/ 301
+/b/* /blog/ 301
+/archives/* /archive/ 301
+/friends/* /links/ 301
+/2025/08/19/tg%E4%BA%8C%E4%B8%89%E4%BA%8B/* /posts/tg-security/ 301
+/2023/12/30/%E7%AD%BE%E5%90%8D%E5%BE%80%E4%BA%8B/* /posts/mirai-sign-memories/ 301
+/2025/06/07/%E7%BD%91%E5%AE%8923%E4%BA%8B/* /posts/cybersec-wind-stopped/ 301
+/2025/06/07/%E8%AF%B4%E6%98%8E/* /posts/site-migration/ 301

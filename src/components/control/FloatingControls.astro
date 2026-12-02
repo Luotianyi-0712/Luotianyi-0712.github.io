@@ -1,0 +1,284 @@
+---
+import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+
+interface Props {
+	headings?: MarkdownHeading[];
+	isPost?: boolean;
+	encrypted?: boolean;
+}
+
+const { headings = [], isPost = false, encrypted = false } = Astro.props;
+const maxDepth = siteConfig.toc.depth || 3;
+const minDepth = headings.reduce(
+	(min, item) => Math.min(min, item.depth),
+	headings.length > 0 ? headings[0].depth : 2,
+);
+const tocItems = encrypted
+	? []
+	: headings.filter((item) => item.depth < minDepth + maxDepth);
+---
+
+{isPost && (
+	<div id="reading-progress-bar" class="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none">
+		<div id="reading-progress-fill" class="h-full w-0 bg-[var(--primary)] transition-[width] duration-75"></div>
+	</div>
+)}
+
+<floating-controls
+	class="fixed right-3 md:right-5 bottom-6 z-40 flex flex-col items-end gap-2.5 pointer-events-none"
+	data-is-post={String(isPost)}
+	data-encrypted={String(encrypted)}
+	data-toc-depth={maxDepth}
+>
+	{isPost && siteConfig.toc.enable && (
+		<div class="relative pointer-events-auto" id="floating-toc-root">
+			<div
+				id="floating-toc-panel"
+				class="float-panel float-panel-closed absolute top-auto bottom-14 right-0 flex flex-col w-[min(19rem,calc(100vw-2rem))] max-h-[min(60dvh,calc(100dvh-18rem))] p-3 shadow-xl"
+				role="dialog"
+				aria-label="文章目录"
+				inert
+			>
+				<div class="shrink-0 font-bold text-sm text-90 px-2 pb-2 mb-1 border-b border-[var(--line-divider)] flex items-center justify-between">
+					<span>目录</span>
+					<button type="button" data-close-toc aria-label="关闭目录" class="btn-plain rounded-md w-7 h-7">
+						<Icon name="material-symbols:close-rounded" class="text-base" />
+					</button>
+				</div>
+				<nav data-floating-toc-list class="min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-0.5" aria-label="文章章节">
+					{tocItems.map((heading) => (
+						<a
+							href={`#${heading.slug}`}
+							class:list={[
+								"rounded-lg px-2 py-1.5 text-sm leading-6 text-75 hover:bg-[var(--toc-btn-hover)] hover:text-[var(--primary)] transition break-words [overflow-wrap:anywhere] block",
+								{
+									"pl-2 font-medium": heading.depth === minDepth,
+									"pl-5": heading.depth === minDepth + 1,
+									"pl-8 text-50": heading.depth >= minDepth + 2,
+								},
+							]}
+						>
+							{heading.text.replace(/#$/, "")}
+						</a>
+					))}
+				</nav>
+				<p data-floating-toc-empty class:list={["text-50 text-xs px-2 py-3 text-center", { hidden: tocItems.length > 0 }]}>
+					{encrypted ? "解锁后显示目录" : "暂无目录"}
+				</p>
+			</div>
+			<button
+				id="floating-toc-btn"
+				type="button"
+				aria-label="文章目录"
+				aria-controls="floating-toc-panel"
+				aria-expanded="false"
+				class="btn-card rounded-2xl w-11 h-11 md:w-12 md:h-12 text-[var(--primary)] shadow-md active:scale-90"
+			>
+				<Icon name="material-symbols:format-list-bulleted-rounded" class="text-xl" />
+			</button>
+		</div>
+	)}
+
+	{isPost && (
+		<button
+			id="immersive-reading-btn"
+			type="button"
+			aria-label="沉浸阅读"
+			aria-pressed="false"
+			title="沉浸阅读"
+			class="pointer-events-auto btn-card rounded-2xl w-11 h-11 md:w-12 md:h-12 text-[var(--primary)] shadow-md active:scale-90"
+		>
+			<Icon name="material-symbols:auto-stories-outline-rounded" class="text-xl" />
+		</button>
+	)}
+
+	<button
+		id="back-to-comment-btn"
+		type="button"
+		aria-label="跳至评论"
+		title="跳至评论"
+		class="pointer-events-auto hidden btn-card rounded-2xl w-11 h-11 md:w-12 md:h-12 text-[var(--primary)] shadow-md active:scale-90"
+	>
+		<Icon name="material-symbols:chat-bubble-outline-rounded" class="text-xl" />
+	</button>
+
+	<button
+		id="back-to-top-btn"
+		type="button"
+		aria-label="回到顶部"
+		title="回到顶部"
+		class="pointer-events-auto hide btn-card rounded-2xl w-11 h-11 md:w-12 md:h-12 text-[var(--primary)] shadow-md active:scale-90"
+	>
+		<Icon name="material-symbols:keyboard-arrow-up-rounded" class="text-2xl" />
+	</button>
+</floating-controls>
+
+<style>
+	#back-to-top-btn.hide {
+		opacity: 0;
+		transform: translateY(0.5rem) scale(0.92);
+		pointer-events: none;
+	}
+	#immersive-reading-btn[aria-pressed="true"] {
+		background: var(--primary);
+		color: #ffffff;
+	}
+	:global(.dark) #immersive-reading-btn[aria-pressed="true"] {
+		color: rgba(0, 0, 0, 0.85);
+	}
+</style>
+
+<script>
+	class FloatingControls extends HTMLElement {
+		connectedCallback() {
+			this.topBtn = this.querySelector<HTMLButtonElement>("#back-to-top-btn");
+			this.commentBtn = this.querySelector<HTMLButtonElement>("#back-to-comment-btn");
+			this.immersiveBtn = this.querySelector<HTMLButtonElement>("#immersive-reading-btn");
+			this.tocBtn = this.querySelector<HTMLButtonElement>("#floating-toc-btn");
+			this.tocPanel = this.querySelector<HTMLElement>("#floating-toc-panel");
+			this.closeTocBtn = this.querySelector<HTMLButtonElement>("[data-close-toc]");
+
+			this.topBtn?.addEventListener("click", this.scrollToTop);
+			this.commentBtn?.addEventListener("click", this.scrollToComment);
+			this.immersiveBtn?.addEventListener("click", this.toggleImmersive);
+			this.tocBtn?.addEventListener("click", this.toggleToc);
+			this.closeTocBtn?.addEventListener("click", this.closeToc);
+			this.tocPanel?.addEventListener("click", this.onTocLinkClick);
+			document.addEventListener("click", this.onOutsideClick);
+			document.addEventListener("keydown", this.onKeyDown);
+			window.addEventListener("scroll", this.updateProgress, { passive: true });
+			document.addEventListener("post:unlocked", this.onPostUnlocked);
+
+			this.syncButtons();
+			this.updateProgress();
+		}
+
+		disconnectedCallback() {
+			this.topBtn?.removeEventListener("click", this.scrollToTop);
+			this.commentBtn?.removeEventListener("click", this.scrollToComment);
+			this.immersiveBtn?.removeEventListener("click", this.toggleImmersive);
+			this.tocBtn?.removeEventListener("click", this.toggleToc);
+			this.closeTocBtn?.removeEventListener("click", this.closeToc);
+			this.tocPanel?.removeEventListener("click", this.onTocLinkClick);
+			document.removeEventListener("click", this.onOutsideClick);
+			document.removeEventListener("keydown", this.onKeyDown);
+			window.removeEventListener("scroll", this.updateProgress);
+			document.removeEventListener("post:unlocked", this.onPostUnlocked);
+		}
+
+		topBtn: HTMLButtonElement | null = null;
+		commentBtn: HTMLButtonElement | null = null;
+		immersiveBtn: HTMLButtonElement | null = null;
+		tocBtn: HTMLButtonElement | null = null;
+		tocPanel: HTMLElement | null = null;
+		closeTocBtn: HTMLButtonElement | null = null;
+
+		syncButtons() {
+			const hasComments = Boolean(document.getElementById("post-comments"));
+			if (this.commentBtn) {
+				this.commentBtn.classList.toggle("hidden", !hasComments);
+			}
+			if (this.immersiveBtn) {
+				const active = document.documentElement.classList.contains("immersive-reading");
+				this.immersiveBtn.setAttribute("aria-pressed", String(active));
+			}
+		}
+
+		scrollToTop = () => {
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		};
+
+		scrollToComment = () => {
+			document.getElementById("post-comments")?.scrollIntoView({ behavior: "smooth", block: "start" });
+		};
+
+		toggleImmersive = () => {
+			const next = !document.documentElement.classList.contains("immersive-reading");
+			document.documentElement.classList.toggle("immersive-reading", next);
+			this.immersiveBtn?.setAttribute("aria-pressed", String(next));
+		};
+
+		toggleToc = () => {
+			if (!this.tocPanel || !this.tocBtn) return;
+			const closed = this.tocPanel.classList.toggle("float-panel-closed");
+			this.tocPanel.inert = closed;
+			this.tocBtn.setAttribute("aria-expanded", String(!closed));
+			if (!closed) this.tocPanel.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+		};
+
+		closeToc = () => {
+			if (!this.tocPanel || !this.tocBtn) return;
+			this.tocPanel.classList.add("float-panel-closed");
+			this.tocPanel.inert = true;
+			this.tocBtn.setAttribute("aria-expanded", "false");
+		};
+
+		onTocLinkClick = (event: MouseEvent) => {
+			if (event.target instanceof Element && event.target.closest("a[href^='#']")) {
+				this.closeToc();
+			}
+		};
+
+		onOutsideClick = (event: MouseEvent) => {
+			const root = this.querySelector("#floating-toc-root");
+			if (root && event.target instanceof Node && !root.contains(event.target)) {
+				this.closeToc();
+			}
+		};
+
+		onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				if (this.tocBtn?.getAttribute("aria-expanded") === "true") this.tocBtn.focus();
+				this.closeToc();
+				if (document.documentElement.classList.contains("immersive-reading")) {
+					document.documentElement.classList.remove("immersive-reading");
+					this.immersiveBtn?.setAttribute("aria-pressed", "false");
+				}
+			}
+		};
+
+		updateProgress = () => {
+			const fill = document.getElementById("reading-progress-fill");
+			if (!fill) return;
+			const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+			const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+			fill.style.width = `${(ratio * 100).toFixed(1)}%`;
+		};
+
+		onPostUnlocked = () => {
+			const list = this.querySelector<HTMLElement>("[data-floating-toc-list]");
+			const empty = this.querySelector<HTMLElement>("[data-floating-toc-empty]");
+			const unlocked = document.querySelector<HTMLElement>("[data-unlocked-content]");
+			if (!list || !unlocked) return;
+			const headingEls = Array.from(unlocked.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6"));
+			list.replaceChildren();
+			if (headingEls.length === 0) {
+				if (empty) {
+					empty.textContent = "暂无目录";
+					empty.classList.remove("hidden");
+				}
+				return;
+			}
+			empty?.classList.add("hidden");
+			const minLevel = Math.min(...headingEls.map((el) => Number(el.tagName[1]) || 2));
+			const depthLimit = Number(this.dataset.tocDepth) || 2;
+			headingEls.forEach((el, idx) => {
+				if (!el.id) el.id = `heading-${idx + 1}`;
+				const depth = Number(el.tagName[1]) || 2;
+				if (depth >= minLevel + depthLimit) return;
+				const link = document.createElement("a");
+				link.href = `#${el.id}`;
+				link.textContent = el.textContent?.trim() || "";
+				link.className = "rounded-lg py-1.5 pr-2 text-sm leading-6 text-75 hover:bg-[var(--toc-btn-hover)] hover:text-[var(--primary)] transition break-words [overflow-wrap:anywhere] block";
+				link.style.paddingLeft = `${0.5 + Math.max(0, depth - minLevel) * 0.75}rem`;
+				list.append(link);
+			});
+		};
+	}
+
+	if (!customElements.get("floating-controls")) {
+		customElements.define("floating-controls", FloatingControls);
+	}
+</script>

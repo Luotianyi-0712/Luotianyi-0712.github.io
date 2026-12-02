@@ -1,0 +1,91 @@
+.post-protection {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.post-protection p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.post-protection-toolbar,
+.post-protection-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.post-protection-toolbar strong {
+  margin-right: auto;
+}
+
+.post-protection button,
+.post-protection input,
+.post-protection-source {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  min-width: 0;
+}
+
+.post-protection-preview {
+  overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.post-protection-preview img {
+  max-width: 100%;
+}
+
+.post-protection-preview pre {
+  overflow-x: auto;
+}
+
+.post-protection input,
+.post-protection-source {
+  width: 100%;
+}
+
+.post-protection-row input {
+  flex: 1 1 12rem;
+}
+
+.post-protection button {
+  cursor: pointer;
+}
+
+.post-protection button:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.post-protection button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.post-protection-passwords,
+.post-protection-confirm {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.post-protection-source {
+  font-family: monospace;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.post-protection [role="alert"] {
+  color: light-dark(#b42318, #ffb4ab);
+}

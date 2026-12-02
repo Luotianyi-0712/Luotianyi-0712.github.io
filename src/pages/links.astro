@@ -1,0 +1,175 @@
+---
+import Comments from "@components/Comments.astro";
+import { friendGroups, friends } from "@/data/friends";
+import { profileConfig, siteConfig } from "@/config";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+const groups = friendGroups
+	.map((group) => ({ ...group, items: friends.filter((friend) => friend.group === group.id) }))
+	.filter((group) => group.items.length > 0);
+const siteInfo = [
+	`站名：${siteConfig.title}`,
+	`站长：${profileConfig.name}`,
+	"地址：https://cupcat.eu.org/",
+	"头像：https://cupcat.eu.org/images/avatar.gif",
+	`简介：${siteConfig.subtitle}`,
+].join("\n");
+---
+
+<MainGridLayout title={i18n(I18nKey.links)} description="友情链接">
+	<friend-links class="block mb-4">
+		<div class="card-base rounded-[var(--radius-large)] px-6 md:px-9 py-6 onload-animation space-y-8">
+			<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+				<h1 class="font-bold text-2xl md:text-3xl text-90 relative ml-4 before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)] before:absolute before:left-[-1rem] before:top-[0.35rem]">
+					{i18n(I18nKey.links)}
+				</h1>
+				{friends.length > 1 && <div class="flex flex-wrap items-center gap-2">
+					<input
+						type="search"
+						data-friend-search
+						placeholder="搜索友链…"
+						aria-label="搜索友链"
+						class="h-9 w-full sm:w-48 rounded-lg bg-[var(--license-block-bg)] border border-[var(--line-divider)] px-3 text-xs text-90 outline-none focus:border-[var(--primary)]"
+					/>
+				</div>}
+			</div>
+			{groups.length > 1 && (
+				<div class="flex flex-wrap gap-2" role="group" aria-label="按分组筛选友链">
+					<button type="button" data-friend-group="" aria-pressed="true" class="friend-filter btn-regular rounded-lg h-8 px-3 text-xs font-medium active:scale-95">全部</button>
+					{groups.map((group) => (
+						<button type="button" data-friend-group={group.id} aria-pressed="false" class="friend-filter btn-regular rounded-lg h-8 px-3 text-xs font-medium active:scale-95">{group.name}</button>
+					))}
+				</div>
+			)}
+			{groups.map((group) => (
+				<section data-friend-section={group.id} aria-label={group.name}>
+					{groups.length > 1 && <div class="mb-4">
+						<h2 id={`friends-${group.id}`} class="font-bold text-lg text-90">{group.name}</h2>
+						{group.description && <p class="text-50 mt-1 text-xs">{group.description}</p>}
+					</div>}
+					<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+						{group.items.map((friend) => (
+							<a
+								href={friend.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								data-friend-item
+								data-friend-group-id={group.id}
+								data-friend-search-text={`${friend.name} ${friend.desc} ${(friend.tags || []).join(" ")}`.toLowerCase()}
+								class="group flex min-w-0 items-center gap-4 rounded-xl bg-[var(--license-block-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:scale-[0.99] transition p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+							>
+								<span class="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--btn-regular-bg)]" aria-hidden="true">
+									<span class="text-75 font-bold text-lg">{Array.from(friend.name)[0]}</span>
+									{friend.avatar && <img src={friend.avatar} alt="" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 size-full object-cover" />}
+								</span>
+								<div class="min-w-0">
+									<h3 class="text-90 font-bold text-base truncate group-hover:text-[var(--primary)] transition">{friend.name}</h3>
+									<p class="text-50 mt-1 text-xs line-clamp-2">{friend.desc}</p>
+									{friend.tags && friend.tags.length > 0 && <p class="text-30 mt-1.5 text-xs">{friend.tags.join(" / ")}</p>}
+								</div>
+							</a>
+						))}
+					</div>
+				</section>
+			))}
+			<p data-friend-empty class="hidden text-50 text-center text-sm py-6">未找到匹配的友链。</p>
+			<details class="rounded-xl bg-[var(--license-block-bg)] px-5">
+				<summary class="text-90 cursor-pointer py-4 text-sm font-bold">本站信息与友链申请</summary>
+				<div class="border-t border-[var(--line-divider)] pb-5 pt-4">
+					<p class="text-50 mb-3 text-sm">添加本站后，可在下方评论区留言申请友链。</p>
+						<pre data-site-info class="text-75 whitespace-pre-wrap break-all text-xs leading-6" style="font-family: inherit">{siteInfo}</pre>
+					<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+						<button data-copy-site type="button" class="btn-regular rounded-lg h-9 px-4 text-xs font-medium active:scale-95">复制本站信息</button>
+						<p data-copy-status role="status" aria-live="polite" class="text-50 min-h-5 text-xs"></p>
+					</div>
+				</div>
+			</details>
+		</div>
+	</friend-links>
+	<Comments />
+</MainGridLayout>
+
+<script>
+	class FriendLinks extends HTMLElement {
+		connectedCallback() {
+			for (const image of this.querySelectorAll("img")) {
+				const showFallback = () => { image.hidden = true; };
+				image.addEventListener("error", showFallback, { once: true });
+				if (image.complete && image.naturalWidth === 0) showFallback();
+			}
+			this.querySelector("[data-copy-site]")?.addEventListener("click", this.copyInfo);
+			this.querySelector("[data-friend-search]")?.addEventListener("input", this.applyFilter);
+			this.addEventListener("click", this.handleGroupClick);
+		}
+
+		disconnectedCallback() {
+			this.querySelector("[data-copy-site]")?.removeEventListener("click", this.copyInfo);
+			this.querySelector("[data-friend-search]")?.removeEventListener("input", this.applyFilter);
+			this.removeEventListener("click", this.handleGroupClick);
+		}
+
+		activeGroup = "";
+
+		handleGroupClick = (event: MouseEvent) => {
+			const btn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-friend-group]") : null;
+			if (!btn) return;
+			this.activeGroup = btn.dataset.friendGroup ?? "";
+			for (const b of this.querySelectorAll<HTMLButtonElement>("[data-friend-group]")) {
+				b.setAttribute("aria-pressed", String((b.dataset.friendGroup ?? "") === this.activeGroup));
+			}
+			this.applyFilter();
+		};
+
+		applyFilter = () => {
+			const query = (this.querySelector<HTMLInputElement>("[data-friend-search]")?.value ?? "").trim().toLowerCase();
+			let totalVisible = 0;
+			for (const section of this.querySelectorAll<HTMLElement>("[data-friend-section]")) {
+				const sectionGroup = section.dataset.friendSection ?? "";
+				let sectionVisible = 0;
+				for (const item of section.querySelectorAll<HTMLElement>("[data-friend-item]")) {
+					const matchesGroup = !this.activeGroup || sectionGroup === this.activeGroup;
+					const matchesQuery = !query || (item.dataset.friendSearchText ?? "").includes(query);
+					const show = matchesGroup && matchesQuery;
+					item.hidden = !show;
+					if (show) {
+						sectionVisible += 1;
+						totalVisible += 1;
+					}
+				}
+				section.hidden = sectionVisible === 0;
+			}
+			const empty = this.querySelector<HTMLElement>("[data-friend-empty]");
+			if (empty) empty.classList.toggle("hidden", totalVisible > 0);
+		};
+
+		copyInfo = async () => {
+			const text = this.querySelector("[data-site-info]")?.textContent ?? "";
+			const status = this.querySelector<HTMLElement>("[data-copy-status]");
+			if (!status || !text) return;
+			try {
+				if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+				await navigator.clipboard.writeText(text);
+				status.textContent = "已复制。";
+			} catch {
+				status.textContent = "请选中上方信息手动复制。";
+			}
+		};
+	}
+	if (!customElements.get("friend-links")) customElements.define("friend-links", FriendLinks);
+</script>
+
+<style>
+	.friend-filter[aria-pressed="true"] {
+		background: var(--primary);
+		color: #ffffff;
+	}
+	:global(.dark) .friend-filter[aria-pressed="true"] {
+		color: rgba(0, 0, 0, 0.85);
+	}
+	[data-friend-item][hidden],
+	[data-friend-section][hidden] {
+		display: none;
+	}
+</style>

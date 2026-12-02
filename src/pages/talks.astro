@@ -1,0 +1,90 @@
+---
+import Comments from "@components/Comments.astro";
+import { getSortedTalks } from "@/data/talks";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+
+const entries = getSortedTalks();
+const tags = [...new Set(entries.flatMap((talk) => talk.tags ?? []))];
+---
+
+<MainGridLayout title={i18n(I18nKey.talks)} description="碎碎念与日常动态">
+	<talk-timeline class="block mb-4">
+		<div class="card-base rounded-[var(--radius-large)] px-6 md:px-9 py-6 onload-animation">
+			<h1 class="font-bold text-2xl md:text-3xl text-90 mb-5 relative ml-4 before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)] before:absolute before:left-[-1rem] before:top-[0.35rem]">
+				{i18n(I18nKey.talks)}
+			</h1>
+			{tags.length > 0 && (
+				<div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="按标签筛选说说">
+					<button type="button" data-talk-filter="" aria-pressed="true" class="talk-filter btn-regular rounded-lg h-8 px-3 text-xs font-medium active:scale-95">全部</button>
+					{tags.map((tag) => <button type="button" data-talk-filter={tag} aria-pressed="false" class="talk-filter btn-regular rounded-lg h-8 px-3 text-xs font-medium active:scale-95">{tag}</button>)}
+				</div>
+			)}
+			<p data-talk-count class="sr-only" role="status" aria-live="polite">共有 {entries.length} 条说说</p>
+			{entries.length > 0 ? (
+				<div class="space-y-4">
+					{entries.map((talk) => (
+						<article id={talk.id} data-talk-entry data-talk-tags={JSON.stringify(talk.tags ?? [])} class="talk-entry rounded-xl bg-[var(--license-block-bg)] px-5 py-4 scroll-mt-24">
+							<header class="text-50 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+								<time datetime={talk.date}>{talk.date.slice(0, 10)}</time>
+								{talk.pinned && <span class="text-[var(--primary)] font-medium">置顶</span>}
+								{talk.location && <span>{talk.location}</span>}
+								{talk.mood && <span>{talk.mood}</span>}
+							</header>
+							<div class="text-75 space-y-2.5 text-sm leading-7">
+								{talk.content.split(/\n\s*\n/).map((paragraph) => <p class="whitespace-pre-line">{paragraph}</p>)}
+							</div>
+							{talk.images && talk.images.length > 0 && <div class="custom-md mt-4 grid grid-cols-2 gap-2">
+								{talk.images.map((image, index) => <img src={image} alt={`动态配图 ${index + 1}`} width="960" height="720" loading="lazy" decoding="async" class="!m-0 aspect-[4/3] w-full cursor-zoom-in rounded-lg object-cover" />)}
+							</div>}
+							{talk.tags && talk.tags.length > 0 && <footer class="mt-4 flex flex-wrap gap-2">
+								{talk.tags.map((tag) => <button type="button" data-talk-filter={tag} aria-pressed="false" aria-label={`筛选标签：${tag}`} class="btn-regular rounded-md h-6 px-2 text-xs">#{tag}</button>)}
+							</footer>}
+						</article>
+					))}
+				</div>
+			) : (
+				<div class="rounded-xl bg-[var(--license-block-bg)] text-50 py-10 text-center text-sm">
+					暂无说说。
+				</div>
+			)}
+		</div>
+	</talk-timeline>
+	<Comments />
+</MainGridLayout>
+
+<script>
+	class TalkTimeline extends HTMLElement {
+		connectedCallback() {
+			this.addEventListener("click", this.filterTalks);
+		}
+
+		disconnectedCallback() {
+			this.removeEventListener("click", this.filterTalks);
+		}
+
+		filterTalks = (event: MouseEvent) => {
+			const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-talk-filter]") : null;
+			if (!target || !this.contains(target)) return;
+			const selectedTag = target.dataset.talkFilter ?? "";
+			let visibleCount = 0;
+			for (const entry of this.querySelectorAll<HTMLElement>("[data-talk-entry]")) {
+				const entryTags: string[] = JSON.parse(entry.dataset.talkTags ?? "[]");
+				entry.hidden = selectedTag !== "" && !entryTags.includes(selectedTag);
+				if (!entry.hidden) visibleCount += 1;
+			}
+			for (const button of this.querySelectorAll<HTMLButtonElement>("[data-talk-filter]")) {
+				button.setAttribute("aria-pressed", String(button.dataset.talkFilter === selectedTag));
+			}
+			const status = this.querySelector("[data-talk-count]");
+			if (status) status.textContent = `共有 ${visibleCount} 条${selectedTag ? `「${selectedTag}」` : ""}说说`;
+		};
+	}
+	if (!customElements.get("talk-timeline")) customElements.define("talk-timeline", TalkTimeline);
+</script>
+
+<style>
+	.talk-filter[aria-pressed="true"] { color: var(--primary); background: var(--btn-regular-bg-hover); }
+	.talk-entry[hidden] { display: none; }
+</style>

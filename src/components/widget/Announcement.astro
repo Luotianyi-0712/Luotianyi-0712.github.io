@@ -1,0 +1,45 @@
+---
+import { Icon } from "astro-icon/components";
+import { announcementConfig } from "@/config";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+const config = announcementConfig;
+---
+
+{config.enable && config.content.trim() && (
+	<WidgetLayout name={config.title || i18n(I18nKey.announcement)} id="announcement" class={className} style={style}>
+		<div class="px-1">
+			<p class="text-75 text-sm leading-relaxed mb-3 whitespace-pre-line">{config.content}</p>
+			<div class="flex items-center justify-between gap-2">
+				{config.link?.enable && (
+					<a
+						href={config.link.url}
+						target={config.link.external ? "_blank" : undefined}
+						rel={config.link.external ? "noopener noreferrer" : undefined}
+						class="btn-regular rounded-lg px-3 h-8 text-xs font-medium active:scale-95"
+					>
+						{config.link.text}
+					</a>
+				)}
+				{config.closable && (
+					<button
+						type="button"
+						aria-label="关闭公告"
+						class="btn-plain rounded-lg h-8 w-8 ml-auto active:scale-90"
+						onclick="this.closest('widget-layout')?.classList.add('hidden')"
+					>
+						<Icon name="material-symbols:close-rounded" class="text-base" />
+					</button>
+				)}
+			</div>
+		</div>
+	</WidgetLayout>
+)}

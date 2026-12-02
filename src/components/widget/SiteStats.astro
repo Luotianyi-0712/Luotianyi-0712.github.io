@@ -1,0 +1,117 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import {
+	getCategoryList,
+	getSortedPosts,
+	getTagList,
+} from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+
+const [posts, categories, tags] = await Promise.all([
+	getSortedPosts(),
+	getCategoryList(),
+	getTagList(),
+]);
+
+let totalWords = 0;
+for (const post of posts) {
+	if (post.body) {
+		const cleaned = post.body
+			.replace(/```[\s\S]*?```/g, "")
+			.replace(/`[^`]*`/g, "")
+			.replace(/\s+/g, " ")
+			.trim();
+		const cjk = cleaned.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g)?.length ?? 0;
+		const latin = cleaned.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, " ").match(/[A-Za-z0-9_]+/g)?.length ?? 0;
+		totalWords += cjk + latin;
+	}
+}
+
+const latestDate = posts.reduce<Date | null>((latest, post) => {
+	const current =
+		post.data.updated && post.data.updated > post.data.published
+			? post.data.updated
+			: post.data.published;
+	if (!latest || current > latest) return current;
+	return latest;
+}, null);
+
+const stats = [
+	{
+		icon: "material-symbols:article-outline-rounded",
+		label: "文章数",
+		value: String(posts.length),
+	},
+	{
+		icon: "material-symbols:folder-outline-rounded",
+		label: "分类数",
+		value: String(categories.length),
+	},
+	{
+		icon: "material-symbols:tag-rounded",
+		label: "标签数",
+		value: String(tags.length),
+	},
+	{
+		icon: "material-symbols:notes-rounded",
+		label: "总字数",
+		value: totalWords.toLocaleString(),
+	},
+	{
+		icon: "material-symbols:calendar-clock-outline-rounded",
+		label: "运行天数",
+		value: "0 天",
+		dynamic: "days",
+	},
+	{
+		icon: "material-symbols:update-rounded",
+		label: "最近更新",
+		value: latestDate ? formatDateToYYYYMMDD(latestDate) : "-",
+	},
+];
+---
+
+<WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={className} style={style}>
+	<div class="flex flex-col gap-2 px-1" data-site-start={siteConfig.siteStartDate}>
+		{stats.map((item) => (
+			<div class="flex items-center justify-between py-1 text-sm">
+				<div class="flex items-center gap-2 text-75">
+					<Icon name={item.icon} class="text-base text-[var(--primary)]" />
+					<span>{item.label}</span>
+				</div>
+				<span
+					class="text-90 font-medium tabular-nums"
+					data-stat-days={item.dynamic === "days" ? "true" : undefined}
+				>
+					{item.value}
+				</span>
+			</div>
+		))}
+	</div>
+</WidgetLayout>
+
+<script>
+	function updateRunningDays() {
+		const container = document.querySelector<HTMLElement>("[data-site-start]");
+		const daysEl = container?.querySelector<HTMLElement>("[data-stat-days]");
+		if (!container || !daysEl) return;
+		const start = Date.parse(container.dataset.siteStart || "2023-08-01");
+		if (!Number.isFinite(start)) return;
+		const days = Math.max(1, Math.floor((Date.now() - start) / 86_400_000));
+		daysEl.textContent = `${days} 天`;
+	}
+	updateRunningDays();
+	document.addEventListener("swup:content:replace", updateRunningDays);
+	window.swup?.hooks?.on("content:replace", updateRunningDays);
+</script>
