@@ -8,6 +8,7 @@ import "../styles/tailwind.css";
 import "../styles/main.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import SiteBackground from "@components/SiteBackground.astro";
 import { giscusConfig, profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
@@ -23,6 +24,7 @@ import {
 	FONT_MODE_SANS,
 	FONT_MODE_SERIF,
 	LIGHT_MODE,
+	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 	PAGE_WIDTH,
 	POST_LAYOUT_GRID,
 	POST_LAYOUT_LIST,
@@ -103,6 +105,7 @@ const bannerOffset =
 <html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
 	  data-overlayscrollbars-initialize
 	  data-font={defaultFontMode}
+	  data-wallpaper={defaultWallpaperMode}
 >
 	<head>
 
@@ -206,6 +209,7 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
+		<SiteBackground isHomepage={isRootPage} />
 		<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
 			<div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
 				<slot name="navbar" />
@@ -225,29 +229,40 @@ const bannerOffset =
 	bannerOffset,
 	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
 	'banner-height': `${BANNER_HEIGHT}vh`,
+	'banner-top': `-${BANNER_HEIGHT_EXTEND}vh`,
+	'main-panel-top': `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`,
 }}>
 @reference "../styles/tailwind.css";
 @layer components {
-	.enable-banner #banner-wrapper {
+	#banner-wrapper {
+		top: var(--banner-top);
+	}
+	#main-panel-wrapper {
+		top: 5.5rem;
+	}
+	html[data-wallpaper="banner"] .enable-banner #main-panel-wrapper {
+		top: var(--main-panel-top);
+	}
+	html[data-wallpaper="banner"] .enable-banner #banner-wrapper {
 		@apply h-[var(--banner-height-home)]
 	}
-	.enable-banner #banner {
+	html[data-wallpaper="banner"] .enable-banner #banner {
 		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
 	}
-	.enable-banner #top-row {
+	html[data-wallpaper="banner"] .enable-banner #top-row {
 		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
 	}
 	@media (min-width: 1024px) {
-		.enable-banner.is-home #banner-wrapper {
+		html[data-wallpaper="banner"] .enable-banner.is-home #banner-wrapper {
 			@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
 		}
-		.enable-banner.is-home #banner {
+		html[data-wallpaper="banner"] .enable-banner.is-home #banner {
 			@apply h-[var(--banner-height-home)] translate-y-0
 		}
-		.enable-banner.is-home #main-grid {
+		html[data-wallpaper="banner"]:not(.immersive-reading) .enable-banner.is-home #main-grid {
 			@apply translate-y-[var(--banner-height-extend)];
 		}
-		.enable-banner.is-home #sidebar-sticky {
+		html[data-wallpaper="banner"] .enable-banner.is-home #sidebar-sticky {
 			@apply top-[calc(1rem_-_var(--banner-height-extend))]
 		}
 	}
@@ -267,6 +282,31 @@ const bannerOffset =
 /* Unlayered mode overrides (must take precedence over @layer utilities) */
 html[data-font="sans"] {
 	font-family: var(--font-sans);
+}
+#home-background,
+#banner-wrapper .home-shade,
+body.is-fullscreen-home #banner-wrapper:not([data-home-background]),
+body.is-fullscreen-home #banner-title-overlay,
+body.is-fullscreen-home #banner-wrapper .banner-shade {
+	display: none;
+}
+body.is-fullscreen-home #home-background,
+body.is-fullscreen-home #banner-wrapper .home-shade {
+	display: block;
+}
+body.is-fullscreen-home #banner-wrapper[data-home-background] {
+	position: fixed;
+	inset: 0;
+	height: 100vh;
+	height: 100svh;
+	transform: none;
+}
+body.is-fullscreen-home #banner {
+	height: 100%;
+	transform: none;
+}
+body.is-fullscreen-home #banner img {
+	object-position: center !important;
 }
 body.is-fullscreen-home #top-row {
 	position: fixed;
@@ -319,11 +359,12 @@ html[data-wallpaper="fullscreen"] body.enable-banner #banner-wrapper {
 	inset: 0;
 	top: 0;
 	height: 100vh;
+	height: 100svh;
 	transform: none;
 	z-index: 0;
 }
 html[data-wallpaper="fullscreen"] body.enable-banner #banner {
-	height: 100vh;
+	height: 100%;
 	transform: none;
 }
 html[data-wallpaper="fullscreen"] body.enable-banner #banner-title-overlay {
@@ -564,22 +605,12 @@ function initCustomScrollbar() {
 	});
 }
 
-function showBanner() {
-	if (!siteConfig.banner.enable) return;
-
-	const banner = document.getElementById('banner');
-	if (!banner) return;
-
-	banner.classList.remove('opacity-0', 'scale-105');
-}
-
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
 	loadDisplayPreferences();
 	initCustomScrollbar();
-	showBanner();
 }
 
 /* Load settings when entering the site */
@@ -616,13 +647,7 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', () => {
-		initCustomScrollbar();
-		showBanner();
-		scrollFunction();
-	})
-	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
-		// change banner height immediately when a link is clicked
+	window.swup.hooks.on('content:replace', (visit: {to: {url: string}}) => {
 		const bodyElement = document.querySelector('body')
 		const targetPath = new URL(visit.to.url, window.location.origin).pathname;
 		const isRoot = pathsEqual(targetPath, url('/'));
@@ -646,7 +671,10 @@ const setup = () => {
 		if (navbar) {
 			navbar.classList.remove('navbar-hidden');
 		}
-
+		initCustomScrollbar();
+		scrollFunction();
+	});
+	window.swup.hooks.on('visit:start', () => {
 		// increase the page height during page transition to prevent the scrolling animation from jumping
 		const heightExtend = document.getElementById('page-height-extend')
 		if (heightExtend) {
@@ -692,7 +720,7 @@ function scrollFunction() {
 	const toc = document.getElementById('toc-wrapper');
 	const navbar = document.getElementById('navbar-wrapper');
 	const isFullscreenHome = document.body.classList.contains('is-fullscreen-home');
-	const hasBanner = !!document.getElementById('banner-wrapper') && document.documentElement.dataset.wallpaper === 'banner';
+	const hasBanner = document.body.classList.contains('enable-banner') && document.documentElement.dataset.wallpaper === 'banner';
 	const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
 	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
 

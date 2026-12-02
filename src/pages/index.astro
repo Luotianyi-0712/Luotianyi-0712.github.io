@@ -1,7 +1,6 @@
 ---
 import { getEntry, render } from "astro:content";
 import FloatingControls from "@components/control/FloatingControls.astro";
-import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import Navbar from "@components/Navbar.astro";
 import { profileConfig, siteConfig } from "@/config";
 import Layout from "@layouts/Layout.astro";
@@ -10,7 +9,6 @@ import { Icon } from "astro-icon/components";
 
 const currentYear = new Date().getFullYear();
 const homeConfig = siteConfig.fullscreenHome;
-const bgSrc = homeConfig.backgroundImage || siteConfig.banner.src;
 const homeEntry = homeConfig.showIntro ? await getEntry("spec", "home") : null;
 const renderedHome = homeEntry ? await render(homeEntry) : null;
 const HomeContent = renderedHome?.Content;
@@ -19,19 +17,7 @@ const HomeContent = renderedHome?.Content;
 <Layout isFullscreenHome={true}>
 	<Navbar slot="navbar" />
 
-	<div class="relative min-h-screen w-full text-white">
-		<!-- Fixed fullscreen background (configurable via siteConfig.fullscreenHome.backgroundImage) -->
-		<div class="fixed inset-0 -z-20 overflow-hidden bg-black">
-			<ImageWrapper
-				src={bgSrc}
-				alt="首页背景"
-				loading="eager"
-				fetchpriority="high"
-				class="h-full w-full object-cover object-center scale-[1.01]"
-			/>
-			<div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50"></div>
-		</div>
-
+	<div class="relative z-10 min-h-screen w-full text-white">
 		<!-- First screen: 100svh fullscreen hero -->
 		<section class="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center select-none">
 			<div class="max-w-2xl">
