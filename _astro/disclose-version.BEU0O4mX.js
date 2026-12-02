@@ -1,0 +1,1 @@
+import{P as e}from"./client.CVenOIuG.js";e(),typeof window<`u`&&((globalThis.__svelte??={}).v??=new Set).add(`5`);

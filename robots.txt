@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /_astro/
+Disallow: /admin/
+
+Sitemap: https://cupcat.eu.org/sitemap-index.xml

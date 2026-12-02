@@ -1,0 +1,295 @@
+backend:
+  name: github
+  repo: Luotianyi-0712/cupcat-content
+  branch: main
+  auth_methods: [token]
+
+app_title: 淡忘博客 · 内容管理
+site_url: https://cupcat.eu.org
+display_url: https://cupcat.eu.org
+logo:
+  src: /images/avatar.gif
+publish_mode: simple
+media_folder: public/media
+public_folder: /media
+media_libraries:
+  default:
+    config:
+      max_file_size: 20971520
+      slugify_filename: true
+slug:
+  encoding: unicode
+  clean_accents: false
+  sanitize_replacement: "-"
+output:
+  omit_empty_optional_fields: false
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    icon: article
+    folder: src/content/posts
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: yaml-frontmatter
+    preview_path: posts/{{slug}}/
+    preview_path_date_field: published
+    summary: "{{title}}"
+    sortable_fields: [published, updated, title]
+    description: 内容保存到私有仓库。填写访问密码即可加锁，留空则公开；管理员可直接编辑正文和修改密码。关闭草稿后保存，网站会自动发布。
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - &published
+        name: published
+        label: 发布时间
+        widget: datetime
+        input_timezone: Asia/Shanghai
+        default: "{{now}}"
+      - name: updated
+        label: 更新时间
+        widget: datetime
+        input_timezone: Asia/Shanghai
+        required: false
+      - { name: draft, label: 草稿, widget: boolean, default: true }
+      - { name: pinned, label: 置顶, widget: boolean, default: false }
+      - { name: description, label: 摘要, widget: text, required: false }
+      - { name: image, label: 封面, widget: image, required: false }
+      - { name: category, label: 分类, widget: string, required: false }
+      - { name: tags, label: 标签, widget: list, required: false }
+      - name: password
+        label: 文章访问密码
+        widget: string
+        required: false
+        pattern: ['^$|\S', 密码不能只有空格]
+        hint: 留空为公开文章。填写或修改后保存即可生效，无需输入旧密码。此字段仅保存在私有内容仓库。
+      - { name: passwordHint, label: 密码提示（公开可见）, widget: string, required: false }
+      - &body
+        name: body
+        label: 正文
+        widget: markdown
+        modes: [raw, rich_text]
+        editor_components: [image, code-block, table, hr]
+        hint: 默认使用 Markdown 源码模式，可切换富文本。含 HTML 的旧文章请使用源码模式。
+
+  - name: pages
+    label: 页面文字
+    icon: description
+    files:
+      - name: home
+        label: 首页介绍
+        file: src/content/spec/home.md
+        preview_path: "#home-intro"
+        fields:
+          - *body
+      - name: about
+        label: 关于我
+        file: src/content/spec/about.md
+        preview_path: about/
+        fields:
+          - *body
+
+  - name: talks
+    label: 说说
+    icon: chat
+    files:
+      - name: talks
+        label: 说说列表
+        file: src/data/talks.json
+        preview_path: talks/
+        fields:
+          - name: talks
+            label: 说说
+            label_singular: 说说
+            widget: list
+            required: false
+            summary: "{{fields.date}} · {{fields.content}}"
+            fields:
+              - { name: id, label: 编号, widget: uuid, prefix: talk- }
+              - <<: *published
+                name: date
+              - { name: content, label: 内容, widget: text }
+              - { name: pinned, label: 置顶, widget: boolean, default: false }
+              - { name: mood, label: 心情, widget: string, required: false }
+              - { name: location, label: 地点, widget: string, required: false }
+              - { name: tags, label: 标签, widget: list, required: false }
+              - name: images
+                label: 配图
+                widget: list
+                required: false
+                field: { name: image, label: 图片, widget: image }
+
+  - name: links
+    label: 友链
+    icon: link
+    files:
+      - name: friends
+        label: 友链与分组
+        file: src/data/friends.json
+        preview_path: links/
+        fields:
+          - name: friendGroups
+            label: 分组
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { name: id, label: 分组标识, widget: string, pattern: ['^[a-z0-9-]+$', 请使用小写字母、数字或短横线] }
+              - { name: name, label: 分组名称, widget: string }
+              - { name: description, label: 分组说明, widget: text, required: false }
+          - name: friends
+            label: 友链
+            widget: list
+            required: false
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: 站名, widget: string }
+              - { name: url, label: 网址, widget: string, pattern: ['^https?://', 请填写完整的 HTTP 或 HTTPS 地址] }
+              - { name: avatar, label: 头像, widget: image, required: false }
+              - { name: desc, label: 简介, widget: text, required: false }
+              - name: group
+                label: 所属分组
+                widget: relation
+                collection: links
+                file: friends
+                search_fields: [friendGroups.*.name, friendGroups.*.id]
+                value_field: friendGroups.*.id
+                display_fields: [friendGroups.*.name]
+                default: friends
+              - { name: tags, label: 标签, widget: list, required: false }
+
+  - name: playlists
+    label: 歌单
+    icon: library_music
+    files:
+      - name: playlists
+        label: 网易云歌单
+        file: src/data/music-playlists.json
+        preview_path: music/
+        fields:
+          - name: musicPlaylists
+            label: 歌单
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { name: id, label: 网易云歌单 ID, widget: number, value_type: int, min: 1, max: 9007199254740991 }
+              - { name: title, label: 名称, widget: string }
+              - { name: coverUrl, label: 封面, widget: image, required: false }
+              - { name: url, label: 歌单链接, widget: string, pattern: ['^https://music\.163\.com/', 请填写网易云音乐歌单链接] }
+
+  - name: settings
+    label: 站点设置
+    icon: settings
+    editor:
+      preview: false
+    files:
+      - name: settings
+        label: 首页、外观与个人资料
+        file: src/data/settings.json
+        fields:
+          - name: site
+            label: 网站
+            widget: object
+            fields:
+              - { name: title, label: 站名, widget: string }
+              - { name: subtitle, label: 副标题, widget: string, required: false }
+              - { name: siteStartDate, label: 建站日期, widget: datetime, type: date, format: YYYY-MM-DD }
+              - { name: lang, label: 语言, widget: select, options: [zh_CN, zh_TW, en, ja, ko, es, th, vi, tr, id] }
+              - name: fullscreenHome
+                label: 全屏首页
+                widget: object
+                fields:
+                  - { name: headline, label: 大标题, widget: string, required: false }
+                  - { name: subhead, label: 小标题, widget: string, required: false }
+                  - name: backgroundImage
+                    label: 背景图片
+                    widget: image
+                    media_folder: /src/assets/images
+                    public_folder: assets/images
+                    media_libraries: &assetImageLibrary
+                      default:
+                        config:
+                          folders: [field]
+                  - { name: showScrollHint, label: 显示向下箭头, widget: boolean }
+                  - { name: showIntro, label: 显示首页介绍, widget: boolean }
+              - name: banner
+                label: 内页横幅
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: enable, label: 显示横幅, widget: boolean }
+                  - name: src
+                    label: 横幅图片
+                    widget: image
+                    media_folder: /src/assets/images
+                    public_folder: assets/images
+                    media_libraries: *assetImageLibrary
+                  - { name: position, label: 图片位置, widget: select, options: [top, center, bottom] }
+              - { name: wallpaperMode, label: 默认背景模式, widget: select, options: [{ label: 横幅, value: banner }, { label: 全屏, value: fullscreen }, { label: 无背景, value: none }] }
+              - { name: postLayout, label: 默认文章布局, widget: select, options: [{ label: 列表, value: list }, { label: 网格, value: grid }] }
+              - { name: fontMode, label: 默认字体, widget: select, options: [{ label: 衬线, value: serif }, { label: 无衬线, value: sans }] }
+              - name: themeColor
+                label: 主题色
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: hue, label: 色相, widget: number, value_type: int, min: 0, max: 360 }
+                  - { name: fixed, label: 固定主题色, widget: boolean }
+              - name: toc
+                label: 文章目录
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: enable, label: 开启目录, widget: boolean }
+                  - { name: depth, label: 目录深度, widget: number, value_type: int, min: 1, max: 3 }
+              - { name: outdatedDays, label: 文章过期提醒天数, widget: number, value_type: int, min: 0 }
+              - name: icp
+                label: 萌 ICP 备案
+                widget: object
+                collapsed: true
+                fields:
+                  - { name: enable, label: 显示备案, widget: boolean }
+                  - { name: text, label: 备案文字, widget: string }
+                  - { name: url, label: 备案链接, widget: string }
+          - name: profile
+            label: 个人资料
+            widget: object
+            fields:
+              - { name: name, label: 昵称, widget: string }
+              - { name: avatar, label: 头像, widget: image }
+              - { name: bio, label: 简介, widget: text, required: false }
+              - name: links
+                label: 社交链接
+                widget: list
+                required: false
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: 名称, widget: string }
+                  - { name: url, label: 链接, widget: string }
+                  - { name: icon, label: 图标, widget: string, hint: "例如 fa6-brands:github 或 fa6-solid:rss" }
+          - name: announcement
+            label: 公告
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enable, label: 显示公告, widget: boolean }
+              - { name: title, label: 标题, widget: string }
+              - { name: content, label: 内容, widget: text, required: false }
+              - { name: closable, label: 允许关闭, widget: boolean }
+          - name: music
+            label: 顶栏音乐播放器
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enable, label: 显示播放器, widget: boolean }
+              - name: tracks
+                label: 曲目
+                widget: list
+                required: false
+                summary: "{{fields.title}} · {{fields.artist}}"
+                fields:
+                  - { name: title, label: 歌曲名, widget: string }
+                  - { name: artist, label: 歌手, widget: string }
+                  - { name: url, label: 音频文件, widget: file }
+                  - { name: cover, label: 封面, widget: image, required: false }
