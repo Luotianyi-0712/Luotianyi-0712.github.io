@@ -13,30 +13,36 @@ const sharedBackground = siteConfig.banner.enable && homeSource === siteConfig.b
 
 {!sharedBackground && (
 	<div id="home-background" class="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-black">
-		<ImageWrapper
-			src={homeSource}
-			alt=""
-			class="h-full w-full"
-			loading={isHomepage ? "eager" : "lazy"}
-			fetchpriority={isHomepage ? "high" : "auto"}
-		/>
+		<div class="background-motion h-full w-full">
+			<ImageWrapper
+				src={homeSource}
+				alt=""
+				class="h-full w-full"
+				loading={isHomepage ? "eager" : "lazy"}
+				fetchpriority={isHomepage ? "high" : "auto"}
+			/>
+		</div>
 		<div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50"></div>
+		<div class="home-depth-shade absolute inset-0"></div>
 	</div>
 )}
 
 {siteConfig.banner.enable && (
 	<div id="banner-wrapper" class="pointer-events-none absolute inset-x-0 z-0 overflow-hidden" data-home-background={sharedBackground ? "true" : undefined}>
-		<ImageWrapper
-			id="banner"
-			src={siteConfig.banner.src}
-			alt=""
-			class="h-full w-full"
-			position={siteConfig.banner.position}
-			loading={!isHomepage || sharedBackground ? "eager" : "lazy"}
-			fetchpriority={!isHomepage || sharedBackground ? "high" : "auto"}
-		/>
+		<div class="background-motion h-full w-full">
+			<ImageWrapper
+				id="banner"
+				src={siteConfig.banner.src}
+				alt=""
+				class="h-full w-full"
+				position={siteConfig.banner.position}
+				loading={!isHomepage || sharedBackground ? "eager" : "lazy"}
+				fetchpriority={!isHomepage || sharedBackground ? "high" : "auto"}
+			/>
+		</div>
 		<div class="banner-shade absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/35"></div>
 		<div class="home-shade absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50"></div>
+		<div class="home-depth-shade absolute inset-0"></div>
 		{siteConfig.hero.enable && (
 			<div id="banner-title-overlay" class="absolute inset-x-0 bottom-[4.75rem] lg:bottom-[22%] z-20 flex flex-col items-center justify-center px-6 text-center select-none">
 				<div class="text-3xl md:text-5xl font-bold tracking-[0.14em] text-white/95 drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
@@ -51,3 +57,61 @@ const sharedBackground = siteConfig.banner.enable && homeSource === siteConfig.b
 		)}
 	</div>
 )}
+
+<script>
+	for (const image of document.querySelectorAll<HTMLImageElement>(".background-motion img")) {
+		if (image.complete && image.naturalWidth > 0) {
+			image.dataset.backgroundReady = "true";
+		} else {
+			image.addEventListener("load", () => {
+				image.dataset.backgroundReady = "true";
+			}, { once: true });
+		}
+	}
+</script>
+
+<style is:global>
+	#banner-wrapper {
+		transition: height 550ms cubic-bezier(0.22, 1, 0.36, 1), top 550ms cubic-bezier(0.22, 1, 0.36, 1), translate 550ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	#banner {
+		transition: height 550ms cubic-bezier(0.22, 1, 0.36, 1), translate 550ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.background-motion {
+		transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.home-depth-shade {
+		background: #0a0d13;
+		opacity: 0;
+		transition: opacity 180ms linear;
+	}
+	body.is-fullscreen-home .home-depth-shade {
+		opacity: calc(var(--home-scroll-progress, 0) * 0.78);
+	}
+	body.is-fullscreen-home .background-motion {
+		transform: scale(calc(1.015 + var(--home-scroll-progress, 0) * 0.055));
+		transition: transform 180ms linear;
+	}
+	body.is-fullscreen-home .background-motion img[data-background-ready] {
+		animation: home-image-arrive 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	@keyframes home-image-arrive {
+		from { transform: scale(1.035); }
+		to { transform: none; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		#banner-wrapper,
+		#banner,
+		.background-motion,
+		.home-depth-shade {
+			transition: none;
+		}
+		body.is-fullscreen-home .background-motion {
+			transform: none;
+			transition: none;
+		}
+		body.is-fullscreen-home .background-motion img[data-background-ready] {
+			animation: none;
+		}
+	}
+</style>

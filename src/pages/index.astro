@@ -17,10 +17,10 @@ const HomeContent = renderedHome?.Content;
 <Layout isFullscreenHome={true}>
 	<Navbar slot="navbar" />
 
-	<div class="relative z-10 min-h-screen w-full text-white">
+	<home-scene class="relative z-10 block min-h-screen w-full text-white">
 		<!-- First screen: 100svh fullscreen hero -->
-		<section class="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center select-none">
-			<div class="max-w-2xl">
+		<section class="home-hero relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center select-none">
+			<div class="home-hero-copy max-w-2xl">
 				{homeConfig.headline && (
 					<h1 class="text-5xl sm:text-6xl md:text-7xl font-normal tracking-[0.12em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
 						{homeConfig.headline}
@@ -45,7 +45,7 @@ const HomeContent = renderedHome?.Content;
 		</section>
 
 		<!-- Second screen: Customizable Markdown content (src/content/spec/home.md) -->
-		<section id="home-intro" class="relative bg-black/65 backdrop-blur-[3px] border-t border-white/10">
+		<section id="home-intro" class="relative">
 			{HomeContent && (
 				<div class="home-markdown mx-auto max-w-3xl px-6 py-20 md:px-10 md:py-24">
 					<HomeContent />
@@ -72,10 +72,31 @@ const HomeContent = renderedHome?.Content;
 		</section>
 
 		<FloatingControls />
-	</div>
+	</home-scene>
 </Layout>
 
+<script>
+	import "../utils/home-scene";
+</script>
+
 <style>
+	.home-hero-copy {
+		opacity: calc(1 - var(--home-scroll-progress, 0));
+		transform: translate3d(0, calc(var(--home-scroll-progress, 0) * 2.5rem), 0);
+	}
+	.home-hero-copy h1 {
+		animation: home-title-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.home-hero-copy p {
+		animation: home-subtitle-arrive 1000ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.home-markdown :global([data-home-reveal]) {
+		transition: opacity 700ms ease, transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.home-markdown :global([data-home-reveal="pending"]:not(:focus-within)) {
+		opacity: 0;
+		transform: translate3d(0, 1.5rem, 0);
+	}
 	.home-markdown :global(h1),
 	.home-markdown :global(h2) {
 		position: relative;
@@ -128,11 +149,32 @@ const HomeContent = renderedHome?.Content;
 	.home-scroll-hint {
 		animation: home-float 2.2s ease-in-out infinite;
 	}
+	@keyframes home-title-arrive {
+		from { transform: translate3d(0, 0.8rem, 0); }
+		to { transform: none; }
+	}
+	@keyframes home-subtitle-arrive {
+		from { opacity: 0.4; transform: translate3d(0, 0.75rem, 0); }
+		to { opacity: 1; transform: none; }
+	}
 	@keyframes home-float {
-		0%, 100% { transform: translate(-50%, 0); opacity: 0.65; }
-		50% { transform: translate(-50%, 6px); opacity: 1; }
+		0%, 100% { transform: translateY(0); opacity: 0.65; }
+		50% { transform: translateY(6px); opacity: 1; }
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.home-scroll-hint { animation: none; }
+		.home-scroll-hint,
+		.home-hero-copy h1,
+		.home-hero-copy p {
+			animation: none;
+		}
+		.home-hero-copy {
+			opacity: 1;
+			transform: none;
+		}
+		.home-markdown :global([data-home-reveal]) {
+			opacity: 1 !important;
+			transform: none !important;
+			transition: none;
+		}
 	}
 </style>

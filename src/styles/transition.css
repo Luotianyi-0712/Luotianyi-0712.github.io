@@ -1,30 +1,49 @@
 @reference "./tailwind.css";
 
 /* Page transition animations with Swup */
+html.is-changing .transition-swup-fade,
+html.is-changing .transition-swup-slide {
+    transition-duration: 360ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0ms;
+}
 html.is-changing .transition-swup-fade {
-    @apply transition-all duration-200
+    transition-property: opacity;
+}
+html.is-changing .transition-swup-slide {
+    transition-property: transform;
+}
+html.is-leaving .transition-swup-fade,
+html.is-leaving .transition-swup-slide {
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
 }
 html.is-animating .transition-swup-fade {
-    @apply opacity-0 translate-y-4
+    opacity: 0;
+}
+html.is-animating .transition-swup-slide {
+    transform: translateY(0.625rem);
+}
+html.is-leaving.is-animating .transition-swup-slide {
+    transform: translateY(-0.25rem);
 }
 
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(2rem);
-        opacity: 0;
+        transform: translateY(0.625rem);
+        opacity: 0.65;
     }
     100% {
-        transform: translateY(0);
+        transform: none;
         opacity: 1;
     }
 }
 
 /* Main components */
 .onload-animation {
-    opacity: 0;
-    animation: 300ms fade-in-up;
-    animation-fill-mode: forwards;
+    opacity: 1;
+    animation: fade-in-up 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 #navbar {
     animation-delay: 0ms
@@ -53,3 +72,22 @@ html.is-animating .transition-swup-fade {
 #post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms) }
 #post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms) }
 
+@media (prefers-reduced-motion: reduce) {
+    html.is-changing .transition-swup-fade,
+    html.is-changing .transition-swup-slide {
+        transition-duration: 1ms;
+        transition-delay: 0ms;
+    }
+    html.is-animating .transition-swup-fade {
+        opacity: 1;
+    }
+    html.is-animating .transition-swup-slide,
+    html.is-leaving.is-animating .transition-swup-slide {
+        transform: none;
+    }
+    .onload-animation {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
