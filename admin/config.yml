@@ -221,25 +221,34 @@ collections:
                   - { name: headline, label: 大标题, widget: string, required: false }
                   - { name: subhead, label: 小标题, widget: string, required: false }
                   - name: backgroundImage
-                    label: 背景图片
+                    label: 背景图片（本地上传 / 网络地址）
                     widget: image
+                    multiple: false
+                    choose_url: true
+                    hint: &backgroundImageHint >-
+                      点击“浏览”或“替换图片”，在弹窗中直接上传、拖入图片，或选择已有图片，无需先进入媒体库。
+                      切换到“输入 URL”可填写网络图片地址或随机图片 API；接口需直接返回图片或跳转到图片。
+                      选择后点击“插入”，再保存站点设置。
                     media_folder: /src/assets/images
                     public_folder: assets/images
                     media_libraries: &assetImageLibrary
                       default:
                         config:
-                          folders: [field]
+                          folders: [field, global]
                   - { name: showScrollHint, label: 显示向下箭头, widget: boolean }
                   - { name: showIntro, label: 显示首页介绍, widget: boolean }
               - name: banner
-                label: 内页横幅
+                label: 博客及内页背景
                 widget: object
                 collapsed: true
                 fields:
-                  - { name: enable, label: 显示横幅, widget: boolean }
+                  - { name: enable, label: 显示背景图, widget: boolean }
                   - name: src
-                    label: 横幅图片
+                    label: 背景图片（本地上传 / 网络地址）
                     widget: image
+                    multiple: false
+                    choose_url: true
+                    hint: *backgroundImageHint
                     media_folder: /src/assets/images
                     public_folder: assets/images
                     media_libraries: *assetImageLibrary
@@ -260,7 +269,7 @@ collections:
                   - { name: enable, label: 显示文字, widget: boolean }
                   - { name: title, label: 标题, widget: string, required: false }
                   - { name: subtitle, label: 副标题, widget: string, required: false }
-              - { name: wallpaperMode, label: 默认背景模式, widget: select, options: [{ label: 横幅, value: banner }, { label: 全屏, value: fullscreen }, { label: 无背景, value: none }] }
+              - { name: wallpaperMode, label: 默认背景模式, widget: select, options: [{ label: 横幅, value: banner }, { label: 全屏, value: fullscreen }, { label: 无背景, value: none }], hint: 横幅保留 Fuwari 顶部布局，全屏让图片铺满窗口。读者可在前台显示设置中切换。 }
               - { name: postLayout, label: 默认文章布局, widget: select, options: [{ label: 列表, value: list }, { label: 网格, value: grid }] }
               - { name: fontMode, label: 默认字体, widget: select, options: [{ label: 衬线, value: serif }, { label: 无衬线, value: sans }] }
               - name: themeColor
