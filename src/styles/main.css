@@ -1,4 +1,4 @@
-@import "./tailwind.css";
+@reference "./tailwind.css";
 @import "./variables.css";
 @import "./markdown.css";
 @import "./markdown-extend.css";

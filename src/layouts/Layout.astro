@@ -1,12 +1,10 @@
 ---
-import "@fontsource/roboto/400.css";
-import "@fontsource/roboto/500.css";
-import "@fontsource/roboto/700.css";
-import "@fontsource/bodoni-moda/400.css";
-import "@fontsource/bodoni-moda/600.css";
-import "@fontsource/bodoni-moda/700.css";
-import "@fontsource-variable/noto-sans-sc";
-import "@fontsource-variable/noto-serif-sc";
+import "@fontsource/roboto/latin-400.css";
+import "@fontsource/bodoni-moda/latin-400.css";
+import bodoniRegular from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2?url";
+import robotoRegular from "@fontsource/roboto/files/roboto-latin-400-normal.woff2?url";
+import fontStyles from "../styles/fonts.css?url";
+import "../styles/tailwind.css";
 import "../styles/main.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
@@ -131,6 +129,11 @@ const bannerOffset =
 
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
+		{isRootPage && /[A-Za-z]/.test(siteConfig.fullscreenHome.headline) && (
+			<link rel="preload" href={defaultFontMode === FONT_MODE_SANS ? robotoRegular : bodoniRegular} as="font" type="font/woff2" crossorigin />
+		)}
+		<link rel="stylesheet" href={fontStyles} media="print" onload="this.setAttribute('media', 'all')" data-swup-theme="fonts" />
+		<noscript><link rel="stylesheet" href={fontStyles} /></noscript>
 		{favicons.map(favicon => (
 			<link rel="icon"
 				  href={favicon.src.startsWith('/') ? url(favicon.src) : favicon.src}

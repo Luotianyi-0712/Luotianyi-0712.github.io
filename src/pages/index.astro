@@ -25,6 +25,8 @@ const HomeContent = renderedHome?.Content;
 			<ImageWrapper
 				src={bgSrc}
 				alt="首页背景"
+				loading="eager"
+				fetchpriority="high"
 				class="h-full w-full object-cover object-center scale-[1.01]"
 			/>
 			<div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/50"></div>
@@ -32,7 +34,7 @@ const HomeContent = renderedHome?.Content;
 
 		<!-- First screen: 100svh fullscreen hero -->
 		<section class="relative flex min-h-[100svh] flex-col items-center justify-center px-6 text-center select-none">
-			<div class="onload-animation max-w-2xl">
+			<div class="max-w-2xl">
 				{homeConfig.headline && (
 					<h1 class="text-5xl sm:text-6xl md:text-7xl font-normal tracking-[0.12em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]">
 						{homeConfig.headline}
