@@ -5,10 +5,12 @@ import "@fontsource/roboto/700.css";
 import "@fontsource/bodoni-moda/400.css";
 import "@fontsource/bodoni-moda/600.css";
 import "@fontsource/bodoni-moda/700.css";
+import "@fontsource-variable/noto-sans-sc";
+import "@fontsource-variable/noto-serif-sc";
 import "../styles/main.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import { profileConfig, siteConfig } from "@/config";
+import { giscusConfig, profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
@@ -138,7 +140,7 @@ const bannerOffset =
 		))}
 
 		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue, themeColorFixed, defaultWallpaperMode, defaultPostLayout, defaultFontMode, WALLPAPER_BANNER, WALLPAPER_FULLSCREEN, WALLPAPER_NONE, POST_LAYOUT_LIST, POST_LAYOUT_GRID, FONT_MODE_PREFERENCE_KEY, FONT_MODE_SANS, FONT_MODE_SERIF}}>
+		<script is:inline data-swup-ignore-script define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue, themeColorFixed, defaultWallpaperMode, defaultPostLayout, defaultFontMode, WALLPAPER_BANNER, WALLPAPER_FULLSCREEN, WALLPAPER_NONE, POST_LAYOUT_LIST, POST_LAYOUT_GRID, FONT_MODE_PREFERENCE_KEY, FONT_MODE_SANS, FONT_MODE_SERIF}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -194,8 +196,7 @@ const bannerOffset =
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 		<link rel="alternate" type="application/atom+xml" title={`${profileConfig.name} Atom`} href={`${Astro.site}atom.xml`}/>
-		<link rel="preconnect" href="https://fonts.loli.net" crossorigin />
-		<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" />
+		{giscusConfig.enable && <link rel="preconnect" href="https://giscus.app" crossorigin />}
 
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isBlogIndex, "is-home": isBlogIndex, "is-fullscreen-home": isRootPage, "enable-banner": enableBanner && !isRootPage}]}

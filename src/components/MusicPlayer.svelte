@@ -63,6 +63,7 @@
 	let lyricsRevision = 0;
 	let installedSource = "";
 	let mounted = false;
+		let initialized = false;
 	const track = $derived(queue[currentIndex]);
 	const sourceUrl = $derived(track?.sourceUrl ?? (playlist ? `https://music.163.com/#/playlist?id=${playlist.id}` : ""));
 	const lyricIndex = $derived(activeLyricIndex(lyrics, currentTime));
@@ -130,12 +131,6 @@
 		document.addEventListener("keydown", closeOnEscape);
 		document.addEventListener("music:playlist", selectPlaylist);
 		const releaseMediaSession = installMediaSession();
-		const defaultId = playlistId(config.defaultPlaylistId);
-		if (config.mode === "netease" && defaultId) {
-			void openPlaylist({ id: defaultId, title: "网易云歌单" }, false);
-		} else if (queue.length) {
-			void selectTrack(0, false);
-		}
 		return () => {
 			mounted = false;
 			playlistRevision += 1;
@@ -147,6 +142,18 @@
 			releaseMediaSession();
 		};
 	});
+
+		function togglePanel() {
+			open = !open;
+			if (!open || initialized) return;
+			initialized = true;
+			const defaultId = playlistId(config.defaultPlaylistId);
+			if (config.mode === "netease" && defaultId) {
+				void openPlaylist({ id: defaultId, title: "网易云歌单" }, false);
+			} else if (queue.length) {
+				void selectTrack(0, false);
+			}
+		}
 
 	function closePanel() {
 		open = false;
@@ -191,6 +198,7 @@
 	}
 
 	async function openPlaylist(selection: PlaylistSelection, autoplay: boolean, force = false) {
+			initialized = true;
 		if (!force && loadedPlaylistId === selection.id && queue.length && !loadingPlaylist) {
 			playlist = selection;
 			if (autoplay && !playing) {
@@ -468,7 +476,7 @@
 
 {#if config.enable}
 	<div bind:this={root} class="music-player relative z-50">
-		<button bind:this={trigger} type="button" class="btn-plain scale-animation relative rounded-lg w-11 h-11 active:scale-90" aria-label={playing ? "音乐正在播放，打开播放器" : "打开音乐播放器"} aria-expanded={open} aria-controls="site-music-panel" onclick={() => { open = !open; }}>
+		<button bind:this={trigger} type="button" class="btn-plain scale-animation relative rounded-lg w-11 h-11 active:scale-90" aria-label={playing ? "音乐正在播放，打开播放器" : "打开音乐播放器"} aria-expanded={open} aria-controls="site-music-panel" onclick={togglePanel}>
 			{@render icon("music")}
 			{#if playing}<span class="playing-dot absolute bottom-2 right-2 size-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>{/if}
 		</button>

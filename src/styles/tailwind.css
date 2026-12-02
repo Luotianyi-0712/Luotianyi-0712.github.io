@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-serif: "Bodoni Moda", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Times, Georgia, serif;
+    --font-sans: "Roboto", "Noto Sans SC Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-serif: "Bodoni Moda", "Noto Serif SC Variable", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Times, Georgia, serif;
     --font-serif-home: var(--font-serif);
     --default-font-family: var(--font-serif);
 }

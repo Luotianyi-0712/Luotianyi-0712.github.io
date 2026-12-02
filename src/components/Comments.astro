@@ -25,30 +25,29 @@ const externalConfigured = external.provider === "twikoo" ? Boolean(external.twi
 					connectedCallback() {
 						this.themeObserver = new MutationObserver(() => this.applyTheme());
 						this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-						this.frameObserver = new MutationObserver(() => {
-							const frame = this.querySelector("iframe.giscus-frame");
-							if (!frame || frame === this.frame) return;
-							this.frame = frame;
-							frame.addEventListener("load", () => {
-								this.applyTheme();
-								this.setStatus("");
-							}, { once: true });
-							this.applyTheme();
-						});
-						this.frameObserver.observe(this.querySelector(".giscus"), { childList: true, subtree: true });
+						window.addEventListener("message", this.onMessage);
 						this.querySelector("[data-giscus-retry]")?.addEventListener("click", this.retry);
 						this.mount();
 					}
 
 					disconnectedCallback() {
 						this.themeObserver?.disconnect();
-						this.frameObserver?.disconnect();
+						window.removeEventListener("message", this.onMessage);
 						this.querySelector("[data-giscus-retry]")?.removeEventListener("click", this.retry);
 						this.loadedPath = undefined;
 						this.frame = undefined;
 					}
 
 					retry = () => this.mount(true);
+
+					onMessage = (event) => {
+						if (event.origin !== "https://giscus.app" || !event.data?.giscus) return;
+						const frame = this.querySelector("iframe.giscus-frame");
+						if (!frame || event.source !== frame.contentWindow || frame === this.frame) return;
+						this.frame = frame;
+						this.applyTheme();
+						this.setStatus("");
+					};
 
 					setStatus(message) {
 						const status = this.querySelector("[data-giscus-status]");
@@ -60,7 +59,9 @@ const externalConfigured = external.provider === "twikoo" ? Boolean(external.twi
 					}
 
 					applyTheme() {
-						this.querySelector("iframe.giscus-frame")?.contentWindow?.postMessage({ giscus: { setConfig: { theme: this.theme() } } }, "https://giscus.app");
+						const frame = this.frame;
+						if (!this.isConnected || !frame?.isConnected || frame !== this.querySelector("iframe.giscus-frame")) return;
+						frame.contentWindow?.postMessage({ giscus: { setConfig: { theme: this.theme() } } }, "https://giscus.app");
 					}
 
 					mount(force = false) {
@@ -92,7 +93,7 @@ const externalConfigured = external.provider === "twikoo" ? Boolean(external.twi
 							"data-input-position": config.inputPosition,
 							"data-theme": this.theme(),
 							"data-lang": config.lang,
-							"data-loading": "lazy",
+							"data-loading": "eager",
 							"data-swup-ignore-script": "",
 						};
 						for (const [name, value] of Object.entries(attributes)) script.setAttribute(name, value);

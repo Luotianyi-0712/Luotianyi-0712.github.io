@@ -9,14 +9,18 @@ declare global {
 				) => void;
 			};
 		};
-		pagefind: {
-			search: (query: string) => Promise<{
-				results: Array<{
-					data: () => Promise<SearchResult>;
-				}>;
-			}>;
-		};
+		loadPagefind?: () => Promise<Pagefind>;
+		pagefindPromise?: Promise<Pagefind>;
 	}
+}
+
+export interface Pagefind {
+	options: (options: { excerptLength: number }) => Promise<void>;
+	search: (query: string) => Promise<{
+		results: Array<{
+			data: () => Promise<SearchResult>;
+		}>;
+	}>;
 }
 
 export interface SearchResult {
