@@ -1,6 +1,7 @@
 import settings from "./data/settings.json";
 import type {
 	AnnouncementConfig,
+	CommentsConfig,
 	ExpressiveCodeConfig,
 	GiscusConfig,
 	LicenseConfig,
@@ -9,7 +10,6 @@ import type {
 	ProfileConfig,
 	SiteConfig,
 } from "./types/config";
-import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	...settings.site,
@@ -29,14 +29,7 @@ export const siteConfig: SiteConfig = {
 
 export const navBarConfig: NavBarConfig = {
 	links: [
-		LinkPreset.Home,
-		LinkPreset.Blog,
-		LinkPreset.Archive,
-		LinkPreset.Talks,
-		{ name: "歌单", url: "/music/" },
-		LinkPreset.Links,
-		LinkPreset.Guestbook,
-		LinkPreset.About,
+		...settings.navigation.filter((link) => /^(\/(?!\/)|https?:\/\/)/.test(link.url)),
 	],
 };
 
@@ -54,12 +47,11 @@ export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	theme: "github-dark-dimmed",
 };
 
+export const commentsConfig: CommentsConfig = settings.comments as CommentsConfig;
+
 export const giscusConfig: GiscusConfig = {
-	enable: true,
-	repo: "Luotianyi-0712/Luotianyi-0712.github.io",
-	repoId: "",
-	category: "Announcements",
-	categoryId: "",
+	enable: commentsConfig.enable && commentsConfig.provider === "giscus",
+	...commentsConfig.giscus,
 	mapping: "pathname",
 	reactionsEnabled: "1",
 	emitMetadata: "0",
@@ -67,6 +59,6 @@ export const giscusConfig: GiscusConfig = {
 	lang: "zh-CN",
 };
 
-export const musicConfig: MusicConfig = settings.music;
+export const musicConfig: MusicConfig = settings.music as MusicConfig;
 
 export const announcementConfig: AnnouncementConfig = settings.announcement;

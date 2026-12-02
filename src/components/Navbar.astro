@@ -32,10 +32,10 @@ let links: NavBarLink[] = navBarConfig.links.map(
                 {siteConfig.title}
             </div>
         </a>
-        <div class="hidden md:flex">
-            {links.map((l) => {
+        <div class="hidden xl:flex">
+            {links.slice(0, 5).map((l) => {
                 return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-3.5 lg:px-4 active:scale-95"
+                          rel={l.external ? "noopener noreferrer" : undefined} class="btn-plain scale-animation rounded-lg h-11 font-bold px-3.5 lg:px-4 active:scale-95"
                 >
                     <div class="flex items-center">
                         {l.name}
@@ -43,6 +43,12 @@ let links: NavBarLink[] = navBarConfig.links.map(
                     </div>
                 </a>;
             })}
+            {links.length > 5 && <details class="nav-more relative">
+                <summary class="btn-plain rounded-lg h-11 px-4 font-bold cursor-pointer list-none">更多 <Icon name="material-symbols:expand-more-rounded" class="ml-1" /></summary>
+                <nav aria-label="更多页面" class="card-base absolute top-full right-0 mt-2 p-2 w-48 max-h-[65dvh] overflow-y-auto shadow-lg">
+                    {links.slice(5).map((link) => <a href={link.external ? link.url : url(link.url)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} class="btn-plain !justify-start w-full px-3 py-2 rounded-lg text-sm">{link.name}</a>)}
+                </nav>
+            </details>}
         </div>
         <div class="flex">
             <!--<SearchPanel client:load>-->
@@ -50,7 +56,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
             <DisplaySettings client:only="svelte" />
             {musicConfig.enable && <MusicPlayer client:only="svelte" />}
             <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
+            <button aria-label="导航菜单" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 xl:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
         </div>
@@ -72,6 +78,14 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+document.addEventListener("click", (event) => {
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>(".nav-more[open]")) {
+        if (!(event.target instanceof Node) || !menu.contains(event.target) || (event.target instanceof Element && event.target.closest("a"))) menu.open = false;
+    }
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") document.querySelectorAll<HTMLDetailsElement>(".nav-more[open]").forEach((menu) => { menu.open = false; });
+});
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>

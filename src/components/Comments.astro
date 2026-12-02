@@ -1,9 +1,11 @@
 ---
-import { giscusConfig } from "@/config";
+import { giscusConfig, commentsConfig } from "@/config";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 
 const configured = Boolean(giscusConfig.repo.trim() && giscusConfig.repoId.trim() && giscusConfig.categoryId.trim());
+const external = commentsConfig;
+const externalConfigured = external.provider === "twikoo" ? Boolean(external.twikoo.envId.trim()) : /^https:\/\//.test(external.waline.serverURL);
 ---
 
 {giscusConfig.enable && <section id="post-comments" class="card-base rounded-[var(--radius-large)] px-6 md:px-9 py-6 mb-4 onload-animation scroll-mt-24" aria-label={i18n(I18nKey.comments)} data-pagefind-ignore="all">
@@ -117,6 +119,67 @@ const configured = Boolean(giscusConfig.repo.trim() && giscusConfig.repoId.trim(
 			})();
 		</script>
 	</giscus-comments>}
+</section>}
+
+{external.enable && external.provider !== "giscus" && <section id="post-comments" class="card-base rounded-[var(--radius-large)] px-6 md:px-9 py-6 mb-4 onload-animation scroll-mt-24" data-pagefind-ignore="all" aria-label={i18n(I18nKey.comments)}>
+    <h2 class="font-bold text-xl text-90 mb-4">{i18n(I18nKey.comments)}</h2>
+    {externalConfigured ? <external-comments class="block" data-provider={external.provider} data-path={Astro.url.pathname} data-options={JSON.stringify(external.provider === "twikoo" ? external.twikoo : external.waline)}>
+        <p data-status role="status" class="text-50 text-sm mb-3">正在载入评论…</p>
+        <button data-retry type="button" class="btn-regular rounded-lg px-4 py-2 text-sm mb-4" hidden>重新载入</button>
+        <div data-container></div>
+        <script is:inline>
+        (() => {
+            if (customElements.get("external-comments")) return;
+            class ExternalComments extends HTMLElement {
+                connectedCallback() {
+                    this.alive = true;
+                    this.querySelector("[data-retry]").addEventListener("click", this.load);
+                    this.load();
+                }
+                disconnectedCallback() {
+                    this.alive = false;
+                    this.generation = (this.generation || 0) + 1;
+                    this.instance?.destroy?.();
+                    this.querySelector("[data-retry]")?.removeEventListener("click", this.load);
+                }
+                load = async () => {
+                    const generation = this.generation = (this.generation || 0) + 1;
+                    const container = this.querySelector("[data-container]");
+                    const status = this.querySelector("[data-status]");
+                    const retry = this.querySelector("[data-retry]");
+                    status.textContent = "正在载入评论…";
+                    retry.hidden = true;
+                    this.instance?.destroy?.();
+                    container.replaceChildren();
+                    try {
+                        const options = JSON.parse(this.dataset.options);
+                        if (this.dataset.provider === "waline") {
+                            if (!document.getElementById("waline-style")) {
+                                const link = document.createElement("link"); link.id = "waline-style"; link.rel = "stylesheet"; link.href = "https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist/waline.css"; document.head.append(link);
+                            }
+                            const { init } = await import("https://cdn.jsdelivr.net/npm/@waline/client@3.16.3/dist/waline.js");
+                            if (!this.alive || generation !== this.generation) return;
+                            this.instance = init({ el: container, serverURL: options.serverURL, path: this.dataset.path, lang: "zh-CN", dark: "html.dark", pageview: false, comment: false });
+                        } else {
+                            if (!window.twikoo) await new Promise((resolve, reject) => {
+                                const script = document.createElement("script"); script.src = "https://cdn.jsdelivr.net/npm/twikoo@2.0.19/dist/twikoo.min.js";
+                                script.onload = resolve; script.onerror = reject; document.head.append(script);
+                            });
+                            if (!this.alive || generation !== this.generation) return;
+                            container.id = `twikoo-${crypto.randomUUID()}`;
+                            await window.twikoo.init({ envId: options.envId, region: options.region || undefined, el: `#${container.id}`, path: this.dataset.path });
+                        }
+                        if (this.alive && generation === this.generation) status.textContent = "";
+                    } catch {
+                        if (!this.alive || generation !== this.generation) return;
+                        status.textContent = "评论暂时未能加载，请稍后重试。"; retry.hidden = false;
+                    }
+                };
+            }
+            customElements.define("external-comments", ExternalComments);
+        })();
+        </script>
+    </external-comments> : <p class="text-50 text-sm">评论功能暂未开启。</p>}
 </section>}
 
 <style>

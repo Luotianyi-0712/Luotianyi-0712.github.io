@@ -171,11 +171,26 @@ export type MusicTrack = {
 	artist: string;
 	url: string;
 	cover?: string;
+	lrc?: string;
+};
+
+export type CommentsConfig = {
+	enable: boolean;
+	provider: "giscus" | "twikoo" | "waline";
+	giscus: { repo: string; repoId: string; category: string; categoryId: string };
+	twikoo: { envId: string; region?: string };
+	waline: { serverURL: string };
 };
 
 export type MusicConfig = {
 	enable: boolean;
 	tracks: MusicTrack[];
+	mode?: "local" | "netease";
+	defaultPlaylistId?: string;
+	api?: string;
+	fallbackApis?: string[];
+	volume?: number;
+	showLyrics?: boolean;
 };
 
 export type AnnouncementConfig = {

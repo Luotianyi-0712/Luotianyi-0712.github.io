@@ -177,7 +177,7 @@ const jsonLd = {
         </a>
     </div>
 
-    {!isProtected && <LegacyComments slug={slug} />}
-    <Comments />
+    {!isProtected && entry.data.comments && <LegacyComments slug={slug} />}
+    {entry.data.comments && <Comments />}
 
 </MainGridLayout>
