@@ -13,7 +13,7 @@ const externalConfigured = external.provider === "twikoo" ? Boolean(external.twi
 		{i18n(I18nKey.comments)}
 	</h2>
 	{!configured ? <div class="rounded-xl bg-[var(--license-block-bg)] text-50 px-5 py-4 text-sm">
-		评论功能暂未开启。
+		评论服务尚未完成配置，暂时无法留言。
 	</div> : <giscus-comments class="block min-w-0" data-config={JSON.stringify(giscusConfig)} data-pathname={Astro.url.pathname}>
 		<p data-giscus-status class="text-50 mb-3 text-sm" role="status" aria-live="polite">正在载入评论…</p>
 		<button data-giscus-retry hidden type="button" class="btn-regular mb-4 rounded-lg px-4 h-9 text-sm font-medium active:scale-95">重新载入</button>
@@ -179,7 +179,7 @@ const externalConfigured = external.provider === "twikoo" ? Boolean(external.twi
             customElements.define("external-comments", ExternalComments);
         })();
         </script>
-    </external-comments> : <p class="text-50 text-sm">评论功能暂未开启。</p>}
+    </external-comments> : <p class="text-50 text-sm">评论服务尚未完成配置，暂时无法留言。</p>}
 </section>}
 
 <style>
