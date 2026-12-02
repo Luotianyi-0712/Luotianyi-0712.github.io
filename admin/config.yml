@@ -356,9 +356,9 @@ collections:
             label: 评论服务
             widget: object
             collapsed: true
-            hint: 选择已部署的评论服务并填写参数。这里只填写公开客户端配置，不填写管理密码或密钥。
+            hint: 开启后需填写所选服务的配置才能留言。Giscus 需要启用仓库 Discussions、安装 Giscus 并填写仓库 ID 和分类 ID；Twikoo 或 Waline 需要已有服务地址。这里只填写公开客户端配置。
             fields:
-              - { name: enable, label: 开启评论, widget: boolean }
+              - { name: enable, label: 开启评论, widget: boolean, default: true, hint: 关闭会隐藏文章、说说、友链和留言板的评论区。 }
               - { name: provider, label: 服务, widget: select, options: [giscus, twikoo, waline] }
               - name: giscus
                 label: Giscus
