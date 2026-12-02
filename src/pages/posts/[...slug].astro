@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import path from "node:path";
 import Comments from "@components/Comments.astro";
 import EncryptedPost from "@components/EncryptedPost.astro";
@@ -18,7 +19,6 @@ import {
 import { encryptContent } from "@utils/crypto";
 import { getDir, getPostUrlBySlug } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
-import MarkdownIt from "markdown-it";
 import { licenseConfig } from "src/config";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
@@ -45,7 +45,7 @@ const encryptedPayload =
 	entry.data.encryptedContent ??
 	(entry.data.password
 		? encryptContent(
-				new MarkdownIt({ html: true, linkify: true }).render(entry.body || ""),
+					await (await AstroContainer.create()).renderToString(Content),
 				entry.data.password,
 			)
 		: null);

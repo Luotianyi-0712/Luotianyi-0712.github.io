@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: Luotianyi-0712/Luotianyi-0712.github.io
+  repo: Luotianyi-0712/cupcat-content
   branch: main
   auth_methods: [token]
 
@@ -38,7 +38,7 @@ collections:
     preview_path_date_field: published
     summary: "{{title}}"
     sortable_fields: [published, updated, title]
-    description: 新文章默认保存为草稿。关闭草稿后保存，网站会自动构建发布。草稿源码仍在公开仓库中，请勿保存私密内容。
+    description: 内容保存到私有仓库。填写访问密码即可加锁，留空则公开；管理员可直接编辑正文和修改密码。关闭草稿后保存，网站会自动发布。
     fields:
       - { name: title, label: 标题, widget: string }
       - &published
@@ -58,12 +58,20 @@ collections:
       - { name: image, label: 封面, widget: image, required: false }
       - { name: category, label: 分类, widget: string, required: false }
       - { name: tags, label: 标签, widget: list, required: false }
-      - { name: passwordHint, label: 密码提示（公开可见）, widget: string, required: false }
-      - name: body
-        label: 正文与密码保护
-        widget: protected-markdown
+      - name: password
+        label: 文章访问密码
+        widget: string
         required: false
-        hint: 在这里给文章加锁、解锁编辑、修改密码或取消加锁。设置完成后仍需点击后台保存。
+        pattern: ['^$|\S', 密码不能只有空格]
+        hint: 留空为公开文章。填写或修改后保存即可生效，无需输入旧密码。此字段仅保存在私有内容仓库。
+      - { name: passwordHint, label: 密码提示（公开可见）, widget: string, required: false }
+      - &body
+        name: body
+        label: 正文
+        widget: markdown
+        modes: [raw, rich_text]
+        editor_components: [image, code-block, table, hr]
+        hint: 默认使用 Markdown 源码模式，可切换富文本。含 HTML 的旧文章请使用源码模式。
 
   - name: pages
     label: 页面文字
@@ -74,13 +82,7 @@ collections:
         file: src/content/spec/home.md
         preview_path: "#home-intro"
         fields:
-          - &body
-            name: body
-            label: 正文
-            widget: markdown
-            modes: [raw, rich_text]
-            editor_components: [image, code-block, table, hr]
-            hint: 默认使用 Markdown 源码模式，可切换富文本。含特殊语法的旧文章请使用源码模式。
+          - *body
       - name: about
         label: 关于我
         file: src/content/spec/about.md

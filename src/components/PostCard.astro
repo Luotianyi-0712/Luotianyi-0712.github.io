@@ -44,9 +44,11 @@ const hasCover = image !== undefined && image !== null && image !== "";
 
 const coverWidth = "28%";
 
-const { remarkPluginFrontmatter } = await render(entry);
 const isProtected = isPostProtected(entry);
-const hasBody = Boolean(entry.body?.trim());
+const remarkPluginFrontmatter = isProtected
+	? {}
+	: (await render(entry)).remarkPluginFrontmatter;
+const hasBody = !isProtected && Boolean(entry.body?.trim());
 const isPinned = Boolean(entry.data.pinned);
 ---
 <div class:list={["post-card-item card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", className]} style={style}>

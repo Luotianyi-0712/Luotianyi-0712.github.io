@@ -43,3 +43,7 @@ wordpress-recovery/
 *.bundle
 *.tar.gz
 *.bak
+src/content/
+src/data/*.json
+src/assets/images/hero-banner.jpg
+public/media/
