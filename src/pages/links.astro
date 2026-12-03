@@ -13,7 +13,7 @@ const siteInfo = [
 	`站名：${siteConfig.title}`,
 	`站长：${profileConfig.name}`,
 	"地址：https://cupcat.eu.org/",
-	"头像：https://cupcat.eu.org/images/avatar.gif",
+	`头像：${new URL(profileConfig.avatar || "", Astro.site || "https://cupcat.eu.org/").href}`,
 	`简介：${siteConfig.subtitle}`,
 ].join("\n");
 ---

@@ -47,6 +47,10 @@ export type SiteConfig = {
 	postLayout: POST_LAYOUT_MODE;
 	fontMode: FONT_MODE;
 	outdatedDays: number;
+	postCover?: {
+		enable: boolean;
+		apiUrl: string;
+	};
 	banner: {
 		enable: boolean;
 		src: string;

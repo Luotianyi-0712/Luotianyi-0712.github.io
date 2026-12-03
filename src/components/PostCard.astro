@@ -2,12 +2,15 @@
 import { type CollectionEntry, render } from "astro:content";
 import path from "node:path";
 import { Icon } from "astro-icon/components";
+import { siteConfig } from "../config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import {
 	PROTECTED_POST_DESCRIPTION,
+	getPostSlug,
 	isPostProtected,
 } from "../utils/content-utils";
+import { resolvePostCover } from "../utils/post-cover";
 import { getDir } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import PostMetadata from "./PostMeta.astro";
@@ -40,7 +43,8 @@ const {
 } = Astro.props;
 const className = Astro.props.class;
 
-const hasCover = image !== undefined && image !== null && image !== "";
+const cover = resolvePostCover(image, getPostSlug(entry), siteConfig.postCover);
+const hasCover = Boolean(cover);
 
 const coverWidth = "28%";
 
@@ -105,7 +109,7 @@ const isPinned = Boolean(entry.data.pinned);
                   class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl">
             </Icon>
         </div>
-        <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="Cover Image of the Post"
+        <ImageWrapper src={cover} basePath={path.join("content/posts/", getDir(entry.id))} alt="Cover Image of the Post" loading="lazy"
                   class="w-full h-full">
         </ImageWrapper>
     </a>}
