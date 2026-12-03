@@ -8,7 +8,7 @@ app_title: 淡忘博客 · 内容管理
 site_url: https://cupcat.eu.org
 display_url: https://cupcat.eu.org
 logo:
-  src: /images/avatar.gif
+  src: /media/avatar-white-haired.webp
 publish_mode: simple
 media_folder: public/media
 public_folder: /media
@@ -287,6 +287,24 @@ collections:
                   - { name: enable, label: 开启目录, widget: boolean }
                   - { name: depth, label: 目录深度, widget: number, value_type: int, min: 1, max: 3 }
               - { name: outdatedDays, label: 文章过期提醒天数, widget: number, value_type: int, min: 0 }
+              - name: postCover
+                label: 默认文章头图
+                widget: object
+                required: false
+                collapsed: true
+                hint: 仅在文章未填写封面时生效，文章封面优先。关闭或接口留空时保持无图。
+                fields:
+                  - { name: enable, label: 启用随机图片 API, widget: boolean, default: false }
+                  - name: apiUrl
+                    label: 随机图片 API 地址
+                    widget: string
+                    required: false
+                    default: ""
+                    pattern: ['^$|^https?://\S+$', 请填写完整的 HTTP 或 HTTPS 地址，或留空关闭]
+                    hint: >-
+                      接口须直接返回图片或跳转到图片，不支持 JSON，建议使用 HTTPS。
+                      每篇文章使用独立地址，列表与正文共用。地址支持 {seed}（文章种子）和 {slug}（文章路径）占位符；不填占位符时自动追加文章标识。
+                      图片是否保持不变取决于接口。地址公开可见，请勿填写账号、密码或密钥。
               - name: icp
                 label: 萌 ICP 备案
                 widget: object
